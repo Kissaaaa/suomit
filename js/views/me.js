@@ -1,5 +1,5 @@
 import * as store from '../store.js';
-import { t, tx, LANGS } from '../i18n.js';
+import { t, tx, LANGS, lang } from '../i18n.js';
 import { icon } from '../icons.js';
 import { esc, modal, toast, mascotSVG, fmtNum } from '../ui.js';
 import { finnishVoices, speak, sfx } from '../audio.js';
@@ -8,7 +8,7 @@ import { ANIMALS, ACCESSORIES, animalOf } from '../mascots.js';
 import { SKILL_NAMES, SKILL_ICON } from '../exercises.js';
 import { rerender, go } from '../app.js';
 import { renderCalendar } from '../calendar.js';
-import { offlineSupported, totalClips, cachedClips, downloadAllAudio, clearAudio, appReady, downloading } from '../offline.js';
+import { offlineSupported, totalClips, cachedClips, downloadAllAudio, stopDownload, clearAudio, appReady, downloading } from '../offline.js';
 
 export function renderMe(el) {
   const S = store.state(), xp = store.totalXp(), lv = store.level(xp), lo = store.levelXp(lv), hi = store.levelXp(lv + 1);
@@ -26,7 +26,7 @@ export function renderMe(el) {
       <div><b>${icon('flame')} ${store.streak()}</b><span>${t('streak')}</span></div><div><b>${icon('trophy')} ${store.bestStreak()}</b><span>${t('best streak')}</span></div>
       <div><b>${icon('book')} ${store.learnedCount()}</b><span>${t('words learned')}</span></div><div><b>${icon('sprout')} ${store.matureCount()}</b><span>${t('long-term')}</span></div>
       <div><b>${icon('star')} ${fmtNum(store.fmtXp(xp))}</b><span>${t('total XP')}</span></div><div><b>${icon('target')} ${ans ? Math.round(okN / ans * 100) : 0}%</b><span>${t('accuracy')}</span></div>
-      <div><b>${icon('shield')} ${store.freezesOwned()}</b><span>${t('Sisu shields')}</span></div><div><b>${icon('coin')} ${store.coins()}</b><span>markkaa</span></div>
+      <div><b>${icon('shield')} ${store.freezesOwned()}</b><span>${t('Sisu shields')}</span></div><div><b>${icon('coin')} ${fmtNum(store.coins())}</b><span>markkaa</span></div>
     </section>
     <section class="card"><h3>${icon('calendar')} ${t('Streak calendar')}</h3><div id="cal"></div></section>
     <section class="card"><h3>${t('Reviews coming up')}</h3><div class="fc">${fc.map((n, i) => `<div><div class="fcb" style="height:${n / fmax * 100}%"></div><b>${n}</b><span>${i === 0 ? t('now') : i === 1 ? t('tmrw') : '+' + i}</span></div>`).join('')}</div></section>
@@ -35,7 +35,7 @@ export function renderMe(el) {
     <div class="grid2"><a class="tile-btn" href="#/shop"><span>${icon('bag')}</span><b>Kauppa</b><small>${t('animals, themes & surprise boxes')}</small></a><a class="tile-btn" href="#/settings"><span>${icon('gear')}</span><b>${t('Settings')}</b><small>${t('goal, voice, sync')}</small></a></div>
     <a class="card story-link" href="#/about"><span>${icon('flask')}</span><div><b>${t('Why SuomiT works')}</b><div class="muted small">${t('The learning science behind the app')}</div></div><span class="arrow">›</span></a>`;
   renderCalendar(el.querySelector('#cal'));
-  el.querySelector('.name-in').onchange = e => { store.setProfile({ name: e.target.value.trim() }); toast('Hei ' + (e.target.value.trim() || 'sinä') + '!', 'wave'); };
+  el.querySelector('.name-in').onchange = e => { store.setProfile({ name: e.target.value.trim() }); toast('Hei ' + esc(e.target.value.trim() || 'sinä') + '!', 'wave'); };
 }
 
 /** "Pip · sammakko" for the current mascot. */
@@ -66,9 +66,9 @@ export function renderShop(el, tab) {
       : `<button class="btn" id="loot">${icon('gift')} ${t('Open for {price}', { price: `${icon('coin')} ${LOOT_PRICE}` })}</button>`;
   const items = SHOP.filter(x => x.kind === shopTab).sort((x, y) => (x.price ?? 1e9) - (y.price ?? 1e9));
   const count = k => { const xs = COSMETICS.filter(x => x.kind === k); return `${xs.filter(x => owns(x.id)).length}/${xs.length}`; };
-  el.innerHTML = `<a class="back" href="#/me">‹ Minä</a><h1 class="pg">Kauppa <span class="coins-big">${icon('coin')} ${coins}</span></h1>
+  el.innerHTML = `<a class="back" href="#/me">‹ Minä</a><h1 class="pg">Kauppa <span class="coins-big">${icon('coin')} ${fmtNum(coins)}</span></h1>
     <section class="sh-hero card ${trying ? 'trying' : ''}">
-      <div class="sh-stage">${trying?.kind === 'theme' ? themeSwatch(THEMES[trying.theme], 120) : ''}${mascotSVG(m, { size: trying?.kind === 'theme' ? 96 : 140 })}</div>
+      <div class="sh-stage">${trying?.kind === 'theme' ? themeSwatch(THEMES[trying.theme], 96) : mascotSVG(m, { size: 140 })}</div>
       <div class="sh-info">
         ${trying ? `<div class="sh-tag">${icon('sparkle')} ${t('Trying on')}</div><h3>${esc(itemName(trying))}</h3><p class="muted small">${esc(itemDesc(trying))}</p>`
       : `<div class="sh-tag">${icon('heart')} ${t('Your mascot')}</div><h3>${esc(a.name)} <span class="muted">· ${esc(a.fi)}</span></h3>
@@ -86,10 +86,11 @@ export function renderShop(el, tab) {
     ${shopTab === 'freeze' ? `<p class="muted small">${t('You have {n} of 3 Sisu shields. A shield is used automatically when you miss a day.', { n: store.freezesOwned() })}</p>` : ''}
     <div class="shop">${items.map(it => {
     const own = it.kind !== 'freeze' && owns(it.id), eq = isEquipped(it), sel = trying?.id === it.id;
-    const price = eq ? `${icon('check')} ${it.kind === 'theme' || it.kind === 'color' || it.kind === 'animal' ? t('using') : t('wearing')}`
+    const full = it.kind === 'freeze' && store.freezesOwned() >= 3; // you can hold 3: say so instead of a price
+    const price = full ? `${icon('shield')} 3/3` : eq ? `${icon('check')} ${it.kind === 'theme' || it.kind === 'color' || it.kind === 'animal' ? t('using') : t('wearing')}`
       : own ? (it.kind === 'theme' || it.kind === 'color' ? t('use') : it.kind === 'animal' ? t('choose') : t('wear'))
         : it.price == null ? `${icon('lock')} ${lockText(it)}` : `${icon('coin')} ${it.price}`;
-    return `<button class="item ${own ? 'own' : 'locked'} ${eq ? 'eq' : ''} ${sel ? 'sel' : ''}" data-id="${it.id}">${cosmeticPreview(it, 78, S.mascot)}<b>${esc(itemName(it))}</b><small>${esc(itemDesc(it))}</small>
+    return `<button class="item ${own ? 'own' : 'locked'} ${eq ? 'eq' : ''} ${sel ? 'sel' : ''}" data-id="${it.id}" ${full ? 'disabled' : ''}>${cosmeticPreview(it, 78, S.mascot)}<b>${esc(itemName(it))}</b><small>${esc(itemDesc(it))}</small>
         <span class="price">${price}</span></button>`;
   }).join('')}</div>
     ${trying ? `<div class="try-bar">${trying.kind === 'theme' ? themeSwatch(THEMES[trying.theme], 52) : mascotSVG(m, { size: 56 })}<div><b>${esc(itemName(trying))}</b><small>${trying.price == null ? t('{reason} (or find it in a surprise box)', { reason: esc(lockText(trying)) }) : coins >= trying.price ? t('Like it?') : t('You need {n} more markkaa', { n: trying.price - coins })}</small></div>
@@ -112,6 +113,10 @@ export function renderShop(el, tab) {
     tryOn = null; equip(trying); rerender();
   });
   el.querySelector('#loot')?.addEventListener('click', () => { tryOn = null; openLootBox({ onClose: rerender }); });
+  // the chosen tab in view (the strip scrolls sideways on phones and is drawn anew on every tap)
+  // (scrollLeft, not scrollIntoView: that would also scroll the page down to the strip)
+  const strip = el.querySelector('.shop-tabs'), on = strip?.querySelector('.on');
+  if (on && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2;
 }
 
 export function renderSettings(el) {
@@ -119,7 +124,7 @@ export function renderSettings(el) {
   el.innerHTML = `<a class="back" href="#/me">‹ Minä</a><h1 class="pg">${t('Settings')}</h1>
     <section class="card set">
       <h3>${icon('chat')} ${t('Your language')}</h3><p class="muted small">${t('Explanations, meanings and exercises in your language. The Finnish stays the same.')}</p>
-      <div class="chips">${Object.entries(LANGS).map(([k, n]) => `<button class="chip ${(p.lang || 'en') === k ? 'on' : ''}" data-lang="${k}">${n}</button>`).join('')}</div>
+      <div class="chips">${Object.entries(LANGS).map(([k, n]) => `<button class="chip ${lang() === k ? 'on' : ''}" data-lang="${k}">${n}</button>`).join('')}</div>
       <button class="btn sm ghost" id="tut-again" style="margin-top:12px">${t('Show the tutorial again')}</button>
     </section>
     <section class="card set">
@@ -158,7 +163,7 @@ export function renderSettings(el) {
     <p class="muted small center">${t('SuomiT · made with sisu · data stays on your device')}</p>`;
   el.querySelector('#tut-again').onclick = () => import('../tutorial.js').then(m => m.showTutorial());
   // a new language reloads the app, so every screen and cached list is built in that language
-  el.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { if (b.dataset.lang === (p.lang || 'en')) return; store.setProfile({ lang: b.dataset.lang }); store.flush(); location.reload(); });
+  el.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { if (b.dataset.lang === lang()) return; store.setProfile({ lang: b.dataset.lang }); store.flush(); location.reload(); });
   el.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { store.setProfile({ goal: +b.dataset.goal }); rerender(); });
   el.querySelectorAll('[data-p]').forEach(i => i.onchange = () => store.setProfile({ [i.dataset.p]: i.checked }));
   el.querySelector('#voice').onchange = e => store.setProfile({ voice: e.target.value });
@@ -168,28 +173,30 @@ export function renderSettings(el) {
     const box = el.querySelector('#offline'); if (!box) return;
     const stat = box.querySelector('.off-stat'), bar = box.querySelector('.off-bar'), fill = bar.firstElementChild, dl = box.querySelector('#off-dl');
     if (!offlineSupported()) { stat.textContent = t('This browser does not support offline storage.'); dl.disabled = true; return; }
-    const appLine = box.querySelector('.off-app');
+    const appLine = box.querySelector('.off-app'), rm = box.querySelector('#off-rm'), dlLabel = dl.innerHTML;
     const showApp = async () => {
       const ok = await appReady();
       appLine.innerHTML = ok ? `${icon('check')} ${t('App, lessons, drills, stories and dictionary: saved on this device')}` : `${icon('clock')} ${t('Saving the app on this device…')}`;
       appLine.classList.toggle('ok', ok);
     };
-    const show = async () => { await showApp(); const n = await cachedClips(), tot = totalClips(), v = { n: n.toLocaleString(), total: tot.toLocaleString() }; stat.textContent = n >= tot ? t('Voice clips: {n} / {total} · all saved', v) : t('Voice clips: {n} / {total} saved', v); dl.disabled = n >= tot && appLine.classList.contains('ok'); if (dl.disabled) dl.innerHTML = `${icon('check')} ${t('Everything is available offline')}`; };
+    const show = async () => { await showApp(); const n = await cachedClips(), tot = totalClips(), v = { n: n.toLocaleString(), total: tot.toLocaleString() }; stat.textContent = n >= tot ? t('Voice clips: {n} / {total} · all saved', v) : t('Voice clips: {n} / {total} saved', v); dl.disabled = n >= tot && appLine.classList.contains('ok'); dl.innerHTML = dl.disabled ? `${icon('check')} ${t('Everything is available offline')}` : dlLabel; rm.disabled = !n; };
     await show();
     const run = async () => {
-      dl.disabled = true; bar.hidden = false;
+      // while it runs, the same button stops it (and removing is off: it would fight the download)
+      dl.innerHTML = `${icon('x')} ${t('Stop the download')}`; dl.onclick = () => { stopDownload(); dl.disabled = true; };
+      rm.disabled = true; bar.hidden = false;
       // ask the browser to never clear what is saved (it may say no; then it is usually still kept)
       try { await navigator.storage?.persist?.(); } catch { }
       await appReady(true);
       let r = { failed: 1 }; const owner = !downloading(); // only the screen that started it reports the result
       try { r = await downloadAllAudio((d, tot) => { if (!fill.isConnected) return; fill.style.width = (d / tot * 100) + '%'; stat.textContent = t('Downloading audio… {n} / {total}', { n: d.toLocaleString(), total: tot.toLocaleString() }); }); } catch { }
-      if (owner) toast(r.failed ? t('Done, {n} clips failed (try again)', { n: r.failed }) : t('All audio is available offline'), r.failed ? 'alert' : 'check', 3000);
+      if (owner && !r.stopped) toast(r.failed ? t('Done, {n} clips failed (try again)', { n: r.failed }) : t('All audio is available offline'), r.failed ? 'alert' : 'check', 3000);
       if (!box.isConnected) return;
-      bar.hidden = true; dl.disabled = false; show();
+      bar.hidden = true; dl.disabled = false; dl.onclick = run; show();
     };
     dl.onclick = run;
     if (downloading()) run(); // a download started earlier is still going: show its progress here
-    box.querySelector('#off-rm').onclick = async () => { if (!confirm(t('Remove all downloaded audio? Clips will download again as you use the app.'))) return; await clearAudio(); show(); };
+    rm.onclick = async () => { if (!confirm(t('Remove all downloaded audio? Clips will download again as you use the app.'))) return; await clearAudio(); show(); };
   })();
   el.querySelector('#exp').onclick = async () => {
     const code = await store.exportCode();
@@ -206,11 +213,16 @@ export function renderSettings(el) {
     a.download = `suomit-backup-${store.today()}.txt`; a.click();
   };
   el.querySelector('#up').onchange = async e => { const f = e.target.files[0]; if (f) doImport(await f.text()); };
-  el.querySelector('#reset').onclick = () => { if (confirm(t('Delete ALL progress on this device? This cannot be undone.')) && confirm(t('Really sure?'))) { store.resetAll(); applyTheme(); go('#/home'); } };
+  el.querySelector('#reset').onclick = () => { if (confirm(t('Delete ALL progress on this device? This cannot be undone.')) && confirm(t('Really sure?'))) { store.resetAll(); store.flush(); try { for (const k of Object.keys(localStorage)) if (k.startsWith('suomit.') && k !== 'suomit.v1') localStorage.removeItem(k); } catch { } location.hash = '#/home'; location.reload(); } }; // a clean start: language, tutorial and all
 }
 async function doImport(code, done) {
-  try { const data = await store.decodeCode(code); store.merge(data); applyTheme(); toast(t('Progress merged!'), 'check', 3000); done?.(); rerender(); }
-  catch (e) { toast(t('That code did not work: {error}', { error: e.message === 'Not a SuomiT sync code' ? t('Not a SuomiT sync code') : e.message }), 'alert', 4000); }
+  try {
+    const data = await store.decodeCode(code); store.merge(data);
+    // the code came with another language: load it (the language pack is chosen at start)
+    if (store.state().profile.lang !== lang()) { store.flush(); sessionStorage.setItem('suomit.merged', '1'); return location.reload(); }
+    applyTheme(); toast(t('Progress merged!'), 'check', 3000); done?.(); rerender();
+  }
+  catch (e) { toast(t('That code did not work: {error}', { error: ['Not a SuomiT sync code', 'This sync code is damaged or incomplete'].includes(e.message) ? t(e.message) : e.message }), 'alert', 4000); }
 }
 
 export function renderAbout(el) {

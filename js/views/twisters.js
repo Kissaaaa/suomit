@@ -1,5 +1,6 @@
 // Kielisolmut (tongue twisters): their own page, with slow / normal / fast playback and two practice games.
 import * as store from '../store.js';
+import { rewardXp } from '../gamify.js';
 import { TWISTERS } from '../../data/twisters.js';
 import { icon } from '../icons.js';
 import { esc, fw, shuffle } from '../ui.js';
@@ -38,7 +39,7 @@ export function renderTwisters(el) {
       const T = (store.state().twisters ||= {}), first = !T[card.dataset.i];
       T[card.dataset.i] = Date.now();
       if (first) store.addXp(1.25);
-      store.save(); rerender();
+      store.save(); rerender(); if (first) rewardXp();
     };
   });
   const play = (make, title) => runSession({ title, mode: 'drill', questions: shuffle(TWISTERS).slice(0, 6).map(make), onClose: rerender, again: () => play(make, title) });

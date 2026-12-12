@@ -32,7 +32,7 @@ export function bank() {
   const out = new Map();
   const put = (fi, en, lesson, alts = []) => { fi = fi.trim(); if (isSentence(fi, en) && !out.has(fi)) out.set(fi, { fi, en, li: LESSON_IX[lesson] ?? 99, alts }); };
   for (const [lesson, sets] of Object.entries(PRACTICE)) for (const st of sets) for (const it of st.items || []) {
-    if (st.kind === 'order') put(it.fi, it.en, lesson);
+    if (st.kind === 'order') put(it.fi, it.en, lesson, it.alts || []);
     else if (st.kind === 'tf' && it.a === true) put(it.s, it.en, lesson);
     else if (st.kind === 'gap' && /(^|\s)_{2,}([\s.,!?]|$)/.test(it.s)) put(it.s.replace(/_{2,}/, (Array.isArray(it.a) ? it.a : [it.a])[0]), it.en, lesson);
   }
@@ -79,14 +79,21 @@ export function variants(s) {
   const base = words(s.fi), out = new Set([base.join(' '), ...s.alts.map(a => words(a).join(' '))]);
   for (const v of [...out]) {
     const w = v.split(' ');
-    if (DROP_PRON[w[0].toLowerCase()] && w.length > 2) out.add(w.slice(1).join(' '));
+    // the verb's ending already says who: "Oletko (sinä) opiskelija?", "Eilen (minä) söin…" (anywhere, not only first)
+    w.forEach((x, i) => {
+      if (!DROP_PRON[x.toLowerCase()] || w.length <= 2) return;
+      const rest = w.filter((_, j) => j !== i);
+      if (i === 0) rest[0] = rest[0][0].toUpperCase() + rest[0].slice(1);
+      out.add(rest.join(' '));
+    });
     // and the other way round: "Menemme saunaan" may also be written "Me menemme saunaan"
     const vb = lookup(w[0])?.verb, i = vb ? present(vb).indexOf(w[0].toLowerCase()) : -1;
     if ([0, 1, 3, 4].includes(i)) out.add([PERSONS[i][0].toUpperCase() + PERSONS[i].slice(1), w[0].toLowerCase(), ...w.slice(1)].join(' '));
     w.forEach((x, i) => {
       if (!MOVABLE.has(x.toLowerCase())) return;
       const rest = w.filter((_, j) => j !== i);
-      out.add([x, ...rest].join(' ')); out.add([...rest, x].join(' '));
+      // to the front, to the end, or right after the verb ("Heräsin eilen kello seitsemältä")
+      out.add([x, ...rest].join(' ')); out.add([...rest, x].join(' ')); out.add([rest[0], x, ...rest.slice(1)].join(' '));
     });
   }
   return [...out];

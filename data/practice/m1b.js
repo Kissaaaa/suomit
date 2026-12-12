@@ -822,7 +822,7 @@ export default {
         { q: '___ kuuluu?', o: ['Mikä', 'Mitä'], a: 1, say: 'Mitä kuuluu?' },
         { q: '___ sinä juot?', o: ['Mikä', 'Mitä'], a: 1, say: 'Mitä sinä juot?' },
         { q: '___ sinun lempivärisi on?', o: ['Mikä', 'Mitä'], a: 0, say: 'Mikä sinun lempivärisi on?' },
-        { q: '___ tuo on?', o: ['Mikä', 'Mitä'], a: 0, say: 'Mikä tuo on?' },
+        { q: '___ tuo on? — Se on auto.', o: ['Mikä', 'Mitä'], a: 0, say: 'Mikä tuo on?' },
         { q: '___ urheilua sinä harrastat?', o: ['Mikä', 'Mitä'], a: 1, say: 'Mitä urheilua sinä harrastat?' },
         { q: '___ kuukausi nyt on?', o: ['Mikä', 'Mitä'], a: 0, say: 'Mikä kuukausi nyt on?' },
         { q: '___ kieltä hän puhuu?', o: ['Mikä', 'Mitä'], a: 1, say: 'Mitä kieltä hän puhuu?' },

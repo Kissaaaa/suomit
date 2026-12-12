@@ -44,7 +44,10 @@ export function md(src) {
 export function toast(msg, ic = 'sparkle', ms = 2400) {
   const t = document.createElement('div');
   t.className = 'toast'; t.innerHTML = `<span class="ti">${icon(ic)}</span><span>${msg}</span>`;
-  $('#toasts').appendChild(t);
+  const box = $('#toasts'); box.appendChild(t);
+  // at most 3 at a time: a burst (quests + achievements + a shield) must not cover half the screen
+  const live = [...box.children].filter(x => !x.classList.contains('out'));
+  for (const old of live.slice(0, -3)) { old.classList.add('out'); setTimeout(() => old.remove(), 400); }
   setTimeout(() => t.classList.add('out'), ms); setTimeout(() => t.remove(), ms + 400);
 }
 export function modal(html, { cls = '', onClose } = {}) {
@@ -53,9 +56,23 @@ export function modal(html, { cls = '', onClose } = {}) {
   wrap.innerHTML = `<div class="modal ${cls}" role="dialog" aria-modal="true"><button class="x" aria-label="${esc(t('Close'))}">${icon('x')}</button>${html}</div>`;
   document.body.appendChild(wrap);
   requestAnimationFrame(() => wrap.classList.add('in'));
-  const close = () => { wrap.classList.remove('in'); setTimeout(() => wrap.remove(), 250); onClose?.(); };
+  const el = wrap.querySelector('.modal'); el.tabIndex = -1;
+  let closed = false;
+  // Escape closes the topmost pop-up only (and not the practice session under it)
+  const onKey = e => {
+    if (e.key !== 'Escape' || [...document.querySelectorAll('.modal-wrap')].pop() !== wrap) return;
+    e.preventDefault(); e.stopImmediatePropagation(); close();
+  };
+  const close = () => {
+    if (closed) return; closed = true;
+    document.removeEventListener('keydown', onKey, true);
+    wrap.classList.remove('in'); setTimeout(() => wrap.remove(), 250); onClose?.();
+  };
+  document.addEventListener('keydown', onKey, true);
   wrap.addEventListener('click', e => { if (e.target === wrap || e.target.closest('.x')) close(); });
-  return { el: wrap.querySelector('.modal'), close };
+  // keyboard focus inside the pop-up (unless something in it is focused on purpose, like a text field)
+  requestAnimationFrame(() => { if (!el.contains(document.activeElement)) el.focus({ preventScroll: true }); });
+  return { el, close };
 }
 
 // ------------------------------------------------------------ word popover (tap-to-translate + add to list)
@@ -69,7 +86,7 @@ export function wordPopover(word, anchor) {
   const forms = e?.gen ? `<div class="forms"><span>${t('gen')} <b>${e.gen}</b></span><span>${t('part')} <b>${e.part}</b></span>${e.pl ? `<span>${t('pl')} <b>${e.pl}</b></span>` : ''}</div>` : '';
   pop.innerHTML = e ? `
     <div class="pop-h"><button class="spk" data-say="${esc(word)}">${icon('speaker')}</button><div><div class="pop-fi">${esc(word)}${e.fi.toLowerCase() !== word.toLowerCase() ? ` <span class="lemma">← ${esc(e.fi)}</span>` : ''}</div>
-    <div class="pop-en">${esc(e.en)}</div>${e.note ? `<div class="pop-note">${esc(e.note)}</div>` : ''}</div></div>${forms}
+    <div class="pop-en">${esc(e.en)}</div>${e.note ? `<div class="pop-note">${esc(e.note)}</div>` : ''}${(e.also || []).map(a => `<div class="pop-also">${t('or:')} <b>${esc(a.fi)}</b> · ${esc(a.en)}${a.note ? ` <span class="pop-note">${esc(a.note)}</span>` : ''}</div>`).join('')}</div></div>${forms}
     <div class="pop-a">${id ? listButtons(id) : `<button class="btn sm" data-addc="${esc(e.fi)}" data-en="${esc(e.en)}">+ ${t('Add to my words')}</button>`}</div>`
     : `<div class="pop-h"><button class="spk" data-say="${esc(word)}">${icon('speaker')}</button><div><div class="pop-fi">${esc(word)}</div><div class="pop-en muted">${t("Not in SuomiT's dictionary yet")}</div></div></div>
     <div class="pop-a"><button class="btn sm" data-addc="${esc(word)}">+ ${t('Add with my own translation')}</button>
@@ -112,7 +129,7 @@ export function addCustomDialog(fi = '', en = '') {
     const ex = lookup(f);
     const id = ex?.id && ex.fi.toLowerCase() === f.toLowerCase() ? ex.id : store.addCustom(f, e);
     if (!store.inList($('#clist', m.el).value, id)) store.toggleList($('#clist', m.el).value, id);
-    toast(t('“{word}” saved', { word: f }), 'pin'); m.close();
+    toast(t('“{word}” saved', { word: esc(f) }), 'pin'); m.close();
   };
   $('#csave', m.el).onclick = go;
   setTimeout(() => (fi ? $('#cen', m.el) : $('#cfi', m.el)).focus(), 50);

@@ -204,7 +204,7 @@ export default {
     { src: WW + '99737530', title: 'Listen: 1 or 2 consonants', kind: 'listen', note: 'write what you hear',
       items: [{ fi: 'kukka', en: 'flower' }, { fi: 'kukko', en: 'rooster' }, { fi: 'hattu', en: 'hat' }, { fi: 'matto', en: 'rug' }, { fi: 'takki', en: 'jacket' },
         { fi: 'kana', en: 'hen' }, { fi: 'kynä', en: 'pen' }, { fi: 'kissa', en: 'cat' }, { fi: 'kummi', en: 'godparent' }, { fi: 'porkkana', en: 'carrot' },
-        { fi: 'pullo', en: 'bottle' }, { fi: 'appelsiini', en: 'orange' }] },
+        { fi: 'pullo', en: 'bottle' }, { fi: 'appelsiini', en: 'orange (fruit)' }] },
 
     // Wordwall: Long or short vowel?
     { src: 'https://wordwall.net/play/99744/927/350', title: 'Long or short vowel?', kind: 'mc', note: 'choose the right spelling',
@@ -849,7 +849,7 @@ export default {
         { q: 'Olen helsinki___.', en: "I'm from Helsinki.", o: back('-lainen', '-läinen'), a: 1 },
         { q: 'Olen tampere___.', en: "I'm from Tampere.", o: back('-lainen', '-läinen'), a: 0 },
         { q: 'Minä olen koulu___.', en: 'I am at school.', o: back('-ssa', '-ssä'), a: 0 },
-        { q: 'Asun Turu___.', en: 'I live in Turku.', o: back('-ssa', '-ssä'), a: 0 },
+        { q: 'Asun Turu___.', en: 'I live in Turku.', o: back('-ssa', '-ssä'), a: 0, say: 'Asun Turussa.' },
         { q: 'Asun Jyväskylä___.', en: 'I live in Jyväskylä.', o: back('-ssa', '-ssä'), a: 1 },
         { q: 'Kirja on pöydä___.', en: 'The book is on the table.', o: back('-lla', '-llä'), a: 1 },
         { q: 'Matkustan juna___.', en: 'I travel by train.', o: back('-lla', '-llä'), a: 0 },

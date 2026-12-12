@@ -370,7 +370,8 @@ Light/dark: *vaaleansininen* (light blue), *tummansininen* (dark blue).` }],
     id: 'm2-6', mod: 'm2', title: 'Clothes', fi: 'Vaatteet', icon: 'shirt',
     goals: ['Say what you are wearing'],
     learn: [
-      { h: 'Mitä sinulla on päällä?', body: `*Minulla on päällä punainen paita, musta hattu ja siniset farkut.*
+      { h: 'Mitä sinulla on päällä?', body: `*Minulla on päällä punainen paita ja siniset farkut, ja päässä musta hattu.*
+A hat or a beanie is not *päällä* but *päässä* (on the head); shoes and socks are *jalassa*.
 Some clothes are (almost) always plural: *housut, farkut, shortsit, hanskat*. Their adjective goes plural too: *siniset farkut, mustat housut*.
 *Hänellä on päällä…* = He/she is wearing…` },
       { h: 'Shopping for clothes', body: `|*Voinko auttaa?*|Can I help you?|
@@ -705,7 +706,8 @@ Type 4 and 5 add *-si-*: *pelasin, halusin, tarvitsin*.` },
   {
     id: 'b-3', mod: 'b', title: 'Hobbies & free time', fi: 'Harrastukset', icon: 'music',
     goals: ['Talk about what you like doing'],
-    learn: [{ h: 'Tykkään + infinitive', body: `*Tykkään hiihtää.* I like skiing. · *Pelaan jääkiekkoa.* I play ice hockey.
+    learn: [{ h: 'I like…: pidän, tykkään', body: `*Pidän hiihtämisestä.* / *Tykkään hiihtämisestä.* I like skiing. *Pitää* and *tykätä* take *-sta/-stä*.
+*Tykkään hiihtää* (+ infinitive) is spoken language: you hear it all the time, but write *hiihtämisestä*. · *Pelaan jääkiekkoa.* I play ice hockey.
 *Käyn salilla kolme kertaa viikossa.* I go to the gym three times a week.` }],
     topics: ['hobbies'], skills: ['vocab', 'vt15'],
   },

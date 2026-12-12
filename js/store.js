@@ -52,8 +52,28 @@ function hydrate(raw) {
   if (raw && !raw.profile?.lang) out.profile.lang = 'en'; // saves from before languages existed stay English
   for (const k of ['days', 'frozen', 'spent', 'cards', 'skills', 'lessons', 'res', 'reads', 'twisters', 'custom', 'ach', 'sent']) if (!out[k] || typeof out[k] !== 'object') out[k] = {};
   if (!Array.isArray(out.lists) || !out.lists.length) out.lists = fresh().lists;
-  renameItems(out);
+  sane(out); renameItems(out);
   return out;
+}
+/** Values that are drawn into the page must have the right type: a pasted sync code or an old save must never be
+ *  able to put markup in (list ids, the goal and the voice speed end up in HTML attributes and text). */
+function sane(o) {
+  const p = o.profile, num = (v, d, lo, hi) => { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+  p.goal = num(p.goal, 50, 1, 1000); p.rate = num(p.rate, 0.9, 0.5, 1.5);
+  for (const k of ['name', 'voice', 'theme', 'lang']) if (typeof p[k] !== 'string') p[k] = fresh().profile[k];
+  const seen = new Set();
+  o.lists = o.lists.filter(l => l && typeof l === 'object').map((l, i) => {
+    let id = typeof l.id === 'string' && /^[\w-]{1,40}$/.test(l.id) ? l.id : 'l' + i + Date.now().toString(36);
+    while (seen.has(id)) id += 'x';
+    seen.add(id);
+    return { ...l, id, name: typeof l.name === 'string' ? l.name : 'My words', items: Array.isArray(l.items) ? l.items.filter(x => typeof x === 'string') : [] };
+  });
+  if (!o.lists.some(l => l.id === 'mine')) o.lists.unshift(fresh().lists[0]);
+  for (const [k, c] of Object.entries(o.custom)) if (!c || typeof c.fi !== 'string' || typeof c.en !== 'string') delete o.custom[k];
+  // a damaged entry (null, a number) in these must not crash every start: drop it
+  for (const k of ['days', 'cards', 'skills', 'lessons']) for (const [id, v] of Object.entries(o[k])) if (!v || typeof v !== 'object') delete o[k][id];
+  for (const v of Object.values(o.cards)) if (!Number.isFinite(v.due)) v.due = 0;
+  return o;
 }
 /** Words that were renamed: progress and list entries move to the new id. */
 const RENAMED = { 'w:paljonko kello on?': 'w:mitä kello on?' };
@@ -93,6 +113,17 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
   window.addEventListener('visibilitychange', () => { if (typeof document !== 'undefined' && document.visibilityState === 'hidden') flush(); });
 }
 export const state = () => S;
+// Another tab (or the installed app next to a browser tab) saved: take its state, so this tab never writes an older
+// copy over it. A save that is still waiting here is merged in first, so neither side loses anything.
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('storage', e => {
+  if (e.key !== KEY || !e.newValue) return;
+  let next; try { next = hydrate(JSON.parse(e.newValue)); } catch { return; }
+  // replaced in place: open screens keep a reference to S (const S = store.state()) and must write into the new state
+  const mine = saveT ? JSON.parse(JSON.stringify(S)) : null;
+  for (const k of Object.keys(S)) delete S[k];
+  Object.assign(S, next);
+  if (mine) merge(mine); else subs.forEach(f => f(S));
+});
 export const subscribe = f => (subs.add(f), () => subs.delete(f));
 export function replace(next) { S = hydrate(next); save(); }
 export function resetAll() { S = fresh(); save(); }
@@ -107,6 +138,9 @@ export const COIN_XP = 2.5;
 /** XP as shown to people (amounts can be quarters internally). */
 export const fmtXp = n => Math.round(n || 0);
 export function addXp(n) {
+  // the first XP of a new day: use Sisu shields for a gap first (the app may have been resumed, not restarted,
+  // since the missed day; once today counts as met, the gap could never be frozen any more)
+  if (!S.days[today()]?.xp) applyFreezes();
   const d = dayRec(); const before = d.xp;
   d.xp += n;
   // 1 coin ("markka") per 2.5 XP (XP values are multiples of 0.25, so this is exact)
@@ -128,6 +162,8 @@ export const rank = (l = level()) => RANKS[Math.min(RANKS.length - 1, Math.floor
 // realMet = you actually hit your goal; goalMet also includes frozen days (they keep a streak alive but don't add to it)
 const realMet = k => !!S.days[k]?.met || (S.days[k]?.xp || 0) >= S.profile.goal;
 const goalMet = k => realMet(k) || !!S.frozen[k];
+/** You hit your goal that day (as the streak counts it: raising the goal later does not undo a met day). */
+export const metOn = k => realMet(k);
 export const goalMetOn = k => goalMet(k);
 export const freezesOwned = () => Object.keys(S.spent).filter(k => k.startsWith('freeze:')).length - Object.keys(S.frozen).length;
 /** Use streak freezes for missed days (called on app start). */
@@ -180,11 +216,14 @@ export const card = id => S.cards[id];
 export const learnedCount = () => Object.values(S.cards).filter(isLearned).length;
 export const matureCount = () => Object.values(S.cards).filter(isMature).length;
 export const dueIds = (now = Date.now()) => Object.entries(S.cards).filter(([, c]) => c.due <= now).sort((a, b) => a[1].due - b[1].due).map(([id]) => id);
+/** Cards due per calendar day: [now (overdue + later today), tomorrow, +2, …]. */
 export function forecast(days = 7) {
-  const out = Array(days).fill(0), now = Date.now();
+  const out = Array(days).fill(0), now = Date.now(), t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  const ends = Array.from({ length: days }, (_, i) => new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + i + 1).getTime());
   for (const c of Object.values(S.cards)) {
-    const i = Math.floor((c.due - now) / DAY) + 1;
-    if (c.due <= now) out[0]++; else if (i < days) out[i]++;
+    if (c.due <= now) { out[0]++; continue; }
+    const i = ends.findIndex(e => c.due < e);
+    if (i >= 0) out[i]++;
   }
   return out;
 }
@@ -224,18 +263,23 @@ export async function exportCode() {
   return 'SUOMIT0.' + b64.enc(json);
 }
 export async function decodeCode(code) {
-  code = code.trim().replace(/\s+/g, '');
+  code = String(code || '').trim().replace(/\s+/g, '');
   const [tag, body] = code.split('.');
-  let bytes = b64.dec(body);
-  if (tag === 'SUOMIT1') bytes = await pipe(bytes, new DecompressionStream('gzip'));
-  else if (tag !== 'SUOMIT0') throw new Error('Not a SuomiT sync code');
-  return JSON.parse(new TextDecoder().decode(bytes));
+  if (!/^SUOMIT[01]$/.test(tag) || !body) throw new Error('Not a SuomiT sync code');
+  let o;
+  try {
+    let bytes = b64.dec(body);
+    if (tag === 'SUOMIT1') bytes = await pipe(bytes, new DecompressionStream('gzip'));
+    o = JSON.parse(new TextDecoder().decode(bytes));
+  } catch { throw new Error('This sync code is damaged or incomplete'); }
+  if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('Not a SuomiT sync code');
+  return o;
 }
 /** Merge another device's state into this one. Nothing is lost: union of history, newest card state wins. */
 export function merge(o) {
   const a = S;
-  o = migrateXp(o);
-  o = { ...o, cards: { ...(o.cards || {}) }, lists: (o.lists || []).map(l => ({ ...l })) }; renameItems(o);
+  // the same clean-up as a save loaded from this device: migrated, renamed, damaged entries dropped, types checked
+  o = hydrate(JSON.parse(JSON.stringify(o)));
   const maxDay = (x = {}, y = {}) => {
     const r = { ...x };
     for (const [k, v] of Object.entries(y)) {
@@ -261,7 +305,12 @@ export function merge(o) {
     const m = a.lists.find(x => x.id === l.id);
     if (!m) a.lists.push({ ...l, items: [...new Set(l.items || [])] }); else m.items = [...new Set([...m.items, ...(l.items || [])])];
   }
-  for (const k of Object.keys(a.best)) a.best[k] = Math.max(a.best[k] || 0, o.best?.[k] || 0);
+  // higher is better, except Match: that is a time, so the faster one (0 = never played)
+  for (const k of Object.keys(a.best)) {
+    const x = Number(a.best[k]) || 0, y = Number(o.best?.[k]) || 0;
+    a.best[k] = k === 'match' ? (x && y ? Math.min(x, y) : x || y) : Math.max(x, y);
+  }
   if ((o.profile?.updated || 0) > (a.profile.updated || 0)) { a.profile = { ...fresh().profile, ...o.profile }; a.mascot = { ...fresh().mascot, ...(o.mascot || a.mascot) }; }
+  sane(a);
   save();
 }

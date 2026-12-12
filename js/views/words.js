@@ -9,7 +9,7 @@ import { LESSONS } from '../../data/course.js';
 import { present, negative, past, PERSONS } from '../fi.js';
 import { strength, retrievability } from '../srs.js';
 import { sourceWords, trainerQuestions, trainerProgress, itemWord, meaning } from '../plan.js';
-import { unlock } from '../gamify.js';
+import { unlock, rewardXp } from '../gamify.js';
 import { rerender, go } from '../app.js';
 import { t, lessonText } from '../i18n.js';
 
@@ -200,5 +200,6 @@ export function startMatch(words) {
       <div class="end-btns"><button class="btn ghost again">↻ ${t('Again')}</button><button class="btn go">${t('Continue')}</button></div></div>`;
     root.querySelector('.go').onclick = close;
     root.querySelector('.again').onclick = () => { root.innerHTML = ''; startMatch(words); };
+    rewardXp(); // the daily-goal chest (over this end screen), quests, achievements
   }
 }

@@ -15,8 +15,8 @@ const M = (q, right, wrong, say) => {
 const R = (q, en, right, wrong) => ({ en, ...M(q, right, wrong) });
 // gap item
 const G = (s, a, en) => ({ s, a: Array.isArray(a) ? a : [a], en });
-// order / listen item
-const O = (fi, en) => ({ fi, en });
+// order / listen item (order: alts = other accepted word orders)
+const O = (fi, en, alts) => (alts ? { fi, en, alts } : { fi, en });
 // true/false item
 const T = (s, a, en) => ({ s, a, en });
 
@@ -235,7 +235,7 @@ export default {
         G('Minulla on kaksi ___. (sisko)', 'siskoa', 'I have two sisters.'),
         G('Opiskelijalla ei ole ___. (aika)', 'aikaa', 'The student has no time.'),
         G('___ on uusi tietokone. (te)', 'Teillä', 'You (pl.) have a new computer.'),
-        G('Heillä ei ole ___. (kiire)', 'kiire', 'They are not in a hurry.'),
+        G('Heillä ei ole ___. (kiire)', ['kiire', 'kiirettä'], 'They are not in a hurry.'),
         G('___ on omena. (Anna)', 'Annalla', 'Anna has an apple.'),
       ] },
 
@@ -410,7 +410,7 @@ export default {
         G('tykätä → me ___', 'tykkäämme', 'we like (k → kk)'),
         G('hypätä → me ___', 'hyppäämme', 'we jump (p → pp)'),
         G('pedata → me ___', 'petaamme', 'we make the bed (d → t)'),
-        G('maata → me ___', 'makaamme', 'we lie down (– → k)'),
+        G('maata → me ___', 'makaamme', 'we are lying (– → k)'),
         G('siivota → me ___', 'siivoamme', 'we clean'),
       ] },
     { src: S.osVerbit, title: 'Yes/no questions with -ko/-kö', kind: 'order', note: 'verb + ko/kö goes first',
@@ -628,7 +628,7 @@ export default {
       items: [
         O('pöytä', 'table'), O('tuoli', 'chair'), O('nojatuoli', 'armchair'), O('sänky', 'bed'), O('sohva', 'sofa'),
         O('matto', 'rug'), O('lamppu', 'lamp'), O('verhot', 'curtains'), O('kaappi', 'cupboard'), O('hylly', 'shelf'),
-        O('peili', 'mirror'), O('taulu', 'picture'), O('lipasto', 'chest of drawers'), O('ikkuna', 'window'), O('ovi', 'door'),
+        O('peili', 'mirror'), O('taulu', 'painting, picture'), O('lipasto', 'chest of drawers'), O('ikkuna', 'window'), O('ovi', 'door'),
       ] },
 
     { src: S.wwHkHuoneet, title: 'Missä se on?', kind: 'mc', note: 'room + postposition: where is it usually?',
@@ -998,7 +998,7 @@ export default {
         G('Sokeri on ___. (pöytä)', 'pöydällä', 'The sugar is on the table.'),
         G('Jussi istuu ___. (sohva)', 'sohvalla', 'Jussi is sitting on the sofa.'),
         G('Kahvi on ___. (keittiö)', 'keittiössä', 'The coffee is in the kitchen.'),
-        G('Ville on nyt ___. (Norja)', 'Norjassa', 'Ville is in Norway now.'),
+        G('Ville on nyt ___. (Espanja)', 'Espanjassa', 'Ville is in Spain now.'),
         G('Bussi on ___. (katu)', 'kadulla', 'The bus is in the street.'),
         G('Onko ___ maitoa? (jääkaappi)', 'jääkaapissa', 'Is there milk in the fridge?'),
         G('Avaimet ovat ___. (laukku)', 'laukussa', 'The keys are in the bag.'),
@@ -1279,7 +1279,7 @@ export default {
     { src: S.wwMissa, title: 'Missä he ovat?', kind: 'mc', note: 'spot the correctly spelled form (vowel harmony, kpt, kotona/töissä)',
       items: [
         M('Missä lapset leikkivät?', 'leikkipuistossa', ['leikkipuistossä', 'leikkipuistosa']),
-        M('Missä hän leikkauttaa hiukset?', 'parturissa', ['parturissä', 'parturilla']),
+        M('Missä hän leikkauttaa hiukset?', 'parturissa', ['parturissä', 'parturiin']),
         M('Missä hän nukkuu yöllä?', 'sängyssä', ['sänkyssä', 'sänkyyn']),
         M('Missä liesi on?', 'keittiössä', ['keittiöllä', 'keittiölla']),
         M('Missä he juovat kahvia?', 'kahvilassa', ['kahvilalla', 'kahvissa']),
@@ -1296,7 +1296,7 @@ export default {
         end('kirjasto', '-ssa'), end('talo', '-ssa'), end('uimahalli', '-ssa'), end('kauppa (kaupa-)', '-ssa'),
         end('Helsinki (Helsingi-)', '-ssä'), end('keittiö', '-ssä'), end('Egypti', '-ssä'), end('sänky (sängy-)', '-ssä'),
         end('ranta (ranna-)', '-lla'), end('tori', '-lla'), end('katu (kadu-)', '-lla'), end('asema', '-lla'),
-        end('tie', '-llä'), end('bussipysäkki (bussipysäki-)', '-llä'), end('seinä', '-llä'), end('pöytä (pöydä-)', '-llä'),
+        end('tie', '-llä'), end('bussipysäkki (bussipysäki-)', '-llä'), end('lentokenttä (lentokentä-)', '-llä'), end('pöytä (pöydä-)', '-llä'),
       ] },
     { src: S.wwMissaKpt2, title: 'Missä? With kpt', kind: 'gap', note: 'inessive of A-type words and place names',
       items: [
@@ -1343,7 +1343,7 @@ export default {
       items: [
         M('laatikko → mistä?', 'laatikosta', ['laatikkosta', 'laatikolta']),
         M('kauppa → mistä?', 'kaupasta', ['kauppasta', 'kaupassa']),
-        M('sänky → missä?', 'sängyssä', ['sänkyssä', 'sängyllä']),
+        M('sänky → missä?', 'sängyssä', ['sänkyssä', 'sängyssa']),
         M('Turku → mihin?', 'Turkuun', ['Turuun', 'Turkuseen']),
         M('päiväkoti → missä?', 'päiväkodissa', ['päiväkotissa', 'päiväkodilla']),
         M('järvi → mistä?', 'järvestä', ['järvistä', 'järviltä']),
@@ -1353,7 +1353,7 @@ export default {
         M('kerros → missä?', 'kerroksessa', ['kerrosessa', 'kerroossa']),
         M('rakennus → mistä?', 'rakennuksesta', ['rakennusesta', 'rakennuksilta']),
         M('koti → mihin?', 'kotiin', ['kotoon', 'kotona']),
-        M('koti → mistä?', 'kotoa', ['kotista', 'kodista']),
+        M('koti → mistä?', 'kotoa', ['kotista', 'kotiin']),
         M('ulkona → mihin?', 'ulos', ['ulkoon', 'ulkoa']),
       ] },
 
@@ -1415,7 +1415,7 @@ export default {
       items: [
         G('bussi → mistä? ___', 'bussista', 'from the bus'),
         G('bussi → mihin? ___', 'bussiin', 'into the bus'),
-        G('bussikortti → missä? ___', 'bussikortissa', 'on the bus card'),
+        G('bussikortti → missä? ___', ['bussikortissa', 'bussikortilla'], 'on the bus card'),
         G('roskis → mihin? ___', 'roskikseen', 'into the bin'),
         G('laukku → missä? ___', 'laukussa', 'in the bag'),
         G('laukku → mihin? ___', 'laukkuun', 'into the bag'),
@@ -1467,7 +1467,7 @@ export default {
         G('Tulen ___. (koti)', 'kotoa', 'I come from home.'),
         G('Käyn ___. (posti)', 'postissa', 'I go to the post office.'),
         G('Menen ___. (asema)', 'asemalle', 'I go to the station.'),
-        G('Tulen ___. (lääkäri)', 'lääkäristä', 'I come from the doctor’s.'),
+        G('Tulen ___. (lääkäri)', ['lääkäristä', 'lääkäriltä'], 'I come from the doctor’s.'),
         G('Käyn ___. (sauna)', 'saunassa', 'I go to the sauna.'),
       ] },
   ],
@@ -1648,13 +1648,13 @@ export default {
       ] },
     { src: S.linPaiva, title: 'Yesterday, word by word', kind: 'order', note: 'past-tense sentences',
       items: [
-        O('Eilen heräsin kello seitsemältä.', 'Yesterday I woke up at seven.'),
-        O('Söin aamupalaa keittiössä.', 'I ate breakfast in the kitchen.'),
-        O('Menin bussilla kouluun.', 'I went to school by bus.'),
-        O('Illalla tein läksyt.', 'In the evening I did my homework.'),
-        O('Hän kävi kaupassa iltapäivällä.', 'She went to the shop in the afternoon.'),
+        O('Eilen heräsin kello seitsemältä.', 'Yesterday I woke up at seven.', ['Heräsin eilen kello seitsemältä.', 'Heräsin kello seitsemältä eilen.']),
+        O('Söin aamupalaa keittiössä.', 'I ate breakfast in the kitchen.', ['Söin keittiössä aamupalaa.']),
+        O('Menin bussilla kouluun.', 'I went to school by bus.', ['Menin kouluun bussilla.']),
+        O('Illalla tein läksyt.', 'In the evening I did my homework.', ['Tein läksyt illalla.']),
+        O('Hän kävi kaupassa iltapäivällä.', 'She went to the shop in the afternoon.', ['Hän kävi iltapäivällä kaupassa.', 'Iltapäivällä hän kävi kaupassa.']),
         O('Me katsoimme elokuvan.', 'We watched a film.'),
-        O('He pelasivat jalkapalloa puistossa.', 'They played football in the park.'),
+        O('He pelasivat jalkapalloa puistossa.', 'They played football in the park.', ['He pelasivat puistossa jalkapalloa.']),
         O('Luin kirjaa ennen nukkumaanmenoa.', 'I read a book before going to bed.'),
       ] },
   ],

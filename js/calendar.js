@@ -10,7 +10,7 @@ const WD = ['ma', 'ti', 'ke', 'to', 'pe', 'la', 'su'];
 
 function dayState(k, todayKey, firstKey) {
   const S = store.state(), xp = S.days[k]?.xp || 0;
-  if (xp >= S.profile.goal) return 'kept';
+  if (store.metOn(k)) return 'kept';
   if (S.frozen[k]) return 'frozen';
   if (k === todayKey) return xp > 0 ? 'today-part' : 'today';
   if (k > todayKey) return 'future';
@@ -36,8 +36,10 @@ export function renderCalendar(el) {
       cells.push(`<i class="cd ${st}" title="${k}: ${Math.round(S.days[k]?.xp || 0)} XP">${mark}<b>${d}</b></i>`);
     }
     const isNow = y === now.getFullYear() && m === now.getMonth();
+    // no flipping back past the month you started in (or the current month, before any practice)
+    const [fy, fm] = (firstKey || store.today()).split('-').map(Number), isFirst = y * 12 + m <= fy * 12 + fm - 1;
     el.innerHTML = `
-      <div class="cal-h"><button class="cal-nav" data-d="-1" aria-label="${t('Previous month')}">${icon('undo')}</button>
+      <div class="cal-h"><button class="cal-nav" data-d="-1" aria-label="${t('Previous month')}" ${isFirst ? 'disabled' : ''}>${icon('undo')}</button>
         <div class="cal-t"><b class="fi">${FI_MONTHS[m]} ${y}</b><span class="muted small">${EN_MONTHS()[m]}</span></div>
         <button class="cal-nav next" data-d="1" aria-label="${t('Next month')}" ${isNow ? 'disabled' : ''}>${icon('undo')}</button></div>
       <div class="cal-g">${WD.map(w => `<span class="wd">${w}</span>`).join('')}${cells.join('')}</div>

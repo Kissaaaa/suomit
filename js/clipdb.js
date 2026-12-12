@@ -25,6 +25,8 @@
     putAll: pairs => run('readwrite', s => { for (const [k, b] of pairs) s.put(b, k); }),
     keys: () => run('readonly', s => s.getAllKeys()),
     count: () => run('readonly', s => s.count()),
+    /** remove several keys in one transaction */
+    delAll: keys => run('readwrite', s => { for (const k of keys) s.delete(k); }),
     clear: () => run('readwrite', s => s.clear()),
   };
 })(typeof self !== 'undefined' ? self : globalThis);

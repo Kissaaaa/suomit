@@ -133,7 +133,8 @@ export function trainerQuestions(words, mode, n = 20) {
     case 'write': return pool.flatMap(w => intro(w, one(w) || vocabQ(w, { force: w.fi.split(' ').length >= 3 ? 'tiles' : 'typeEnFi' })));
     case 'listen': return pool.flatMap(w => intro(w, one(w) || vocabQ(w, { force: 'listenType' })));
     case 'mc': return pool.flatMap(w => intro(w, one(w) || vocabQ(w, { force: Math.random() < .5 ? 'mcFiEn' : 'mcEnFi' })));
-    case 'speed': return shuffle(words).slice(0, 80).map(w => one(w) || vocabQ(w, { force: Math.random() < .5 ? 'mcFiEn' : 'mcEnFi' }));
+    // a short list goes round again (a 10-word list ended a 60-second round in seconds)
+    case 'speed': { const seq = []; while (words.length && seq.length < 60) seq.push(...shuffle(words)); return seq.slice(0, 80).map(w => one(w) || vocabQ(w, { force: Math.random() < .5 ? 'mcFiEn' : 'mcEnFi' })); }
     default: return pool.map(w => one(w) || vocabQ(w));
   }
 }

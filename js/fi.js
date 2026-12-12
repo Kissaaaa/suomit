@@ -179,9 +179,14 @@ function lev(a, b) {
  *  So: consonant-only edits, not a consonant-gradation pair, not in the last 2 letters of a word, words of 6+ letters. */
 const VOWELS = 'aeiouyäöå';
 const GRADATION = new Set(['t|d', 'k|v', 'k|j', 'p|v', 'r|t', 'l|t', 'n|t', 'm|p', 'g|k', 'n|g', 'h|k', 'p|m']);
-const gradPair = (a, b) => GRADATION.has(a + '|' + b) || GRADATION.has(b + '|' + a);
+// stem changes that are grammar, not slips, when a vowel follows: nainen/naisen, avain/avaimen, vuosi/vuoden,
+// tarjous/tarjouksen, tunnen/tunsin, ymmärrän/ymmärsin, tiedän/tiesin (konsona(m)tti before a consonant is a slip)
+const STEM = new Set(['n|s', 'n|m', 'd|s', 'k|s', 'r|s', 't|s', 'l|s']);
+const pair = (set, a, b) => set.has(a + '|' + b) || set.has(b + '|' + a);
+const gradPair = (a, b) => pair(GRADATION, a, b);
 function harmlessTypo(a, x) {
   // a = accepted answer, x = input (both normalised); assumes lev(a, x) === 1
+  if (/\d/.test(a + x)) return false; // a wrong digit is a wrong phone number, price or time, never a typo
   let p = 0; while (p < a.length && p < x.length && a[p] === x[p]) p++;
   let qa = a.length - 1, qx = x.length - 1;
   while (qa >= p && qx >= p && a[qa] === x[qx]) { qa--; qx--; }
@@ -190,6 +195,8 @@ function harmlessTypo(a, x) {
   const letters = ca + cx;
   if ([...letters].some(ch => VOWELS.includes(ch) || ch === ' ' || ch === '-')) return false;
   if (ca && cx && gradPair(ca, cx)) return false;
+  // k/s also before a consonant: tarjous → tarjouksen, risteys → risteykset
+  if (ca && cx && pair(STEM, ca, cx) && (VOWELS.includes(a[p + 1] || '') || ca + cx === 'ks' || ca + cx === 'sk')) return false;
   if (!(ca && cx) && 'ktpdg'.includes(letters)) return false; // inserting/dropping a gradation consonant (luen/luken)
   const end = a.indexOf(' ', p), tokEnd = end < 0 ? a.length : end, tokStart = a.lastIndexOf(' ', p - 1) + 1;
   if (tokEnd - tokStart < 6) return false;

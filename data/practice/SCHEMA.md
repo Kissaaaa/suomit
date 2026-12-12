@@ -9,7 +9,7 @@ export default {
       items: [['fi', 'en'], ...] },                                   // matching / flashcard pairs (fi first)
     { src, title, kind: 'mc', items: [{ q: 'question (fi or en)', o: ['opt', 'opt', 'opt'], a: 0, say: 'optional Finnish to speak' }] },
     { src, title, kind: 'gap', items: [{ s: 'Minä ___ kotona.', a: ['olen'], en: 'I am at home.' }] },        // type the missing word(s); a = all accepted answers
-    { src, title, kind: 'order', items: [{ fi: 'Minä olen kotona.', en: 'I am at home.' }] },              // build the sentence from word tiles
+    { src, title, kind: 'order', items: [{ fi: 'Menin bussilla kouluun.', en: 'I went to school by bus.', alts: ['Menin kouluun bussilla.'] }] }, // build the sentence from word tiles; alts = other accepted word orders (same words)
     { src, title, kind: 'tf', items: [{ s: 'Kissa on eläin.', a: true, en: 'A cat is an animal.' }] },      // totta / tarua
     { src, title, kind: 'listen', items: [{ fi: 'kahdeksan', en: 'eight' }] },                             // hear Finnish, type it
     { src, title, kind: 'read', text: [['fi sentence', 'en'], ...], q: [{ q: 'fi question', en: 'en', o: ['..', '..'], a: 0 }] },

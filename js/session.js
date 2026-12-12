@@ -21,7 +21,8 @@ export function copyTarget(q) {
   let s = w ? w.fi : q.kind === 'mc' && q.fiChoices ? q.answer : q.kind === 'type' && !q.numeric ? (Array.isArray(q.answer) ? q.answer[0] : q.answer) : null;
   if (!s) return null;
   s = String(s).replace(/[.!?]+$/, '').trim();
-  if (!/[a-zåäö]/i.test(s) || /\d|€/.test(s) || /^type /i.test(s) || s.split(/\s+/).length > 6) return null;
+  // nothing to copy for labels such as "-läinen (ä ö y)": an ending with its rule is not a word
+  if (!/[a-zåäö]/i.test(s) || /\d|€|[()]|^-/.test(s) || /^type /i.test(s) || s.split(/\s+/).length > 6) return null;
   return s;
 }
 
@@ -49,14 +50,19 @@ function hl(html, ans) {
  */
 export function runSession(opts) {
   // nothing to ask (no learned words yet, an empty list, …): don't open an empty session that scores 0 %
-  if (!opts.questions?.length) { toast(t('Nothing to practise here yet. Learn a few words first!'), 'alert'); return; }
+  if (!opts.questions?.length) {
+    toast(t('Nothing to practise here yet. Learn a few words first!'), 'alert');
+    // Again kept the last session's history entry for this one: give it back
+    if (history.state?.suomitSession && document.getElementById('session').hidden) history.back();
+    return;
+  }
   const root = document.getElementById('session');
   const S = store.state();
   const queue = [...opts.questions];
   const total0 = queue.length;
   const graded = new Set(), skillStats = {};
   let i = 0, combo = 0, bestCombo = 0, ok = 0, bad = 0, xp = 0, done = 0, finished = false, startT = Date.now(), qStart = 0;
-  const xpBefore = store.dayRec().xp, coinsBefore = store.coins();
+  const coinsBefore = store.coins();
   let timer = null, timeLeft = opts.seconds || 0;
   root.hidden = false; document.body.classList.add('in-session');
   root.innerHTML = `
@@ -69,7 +75,26 @@ export function runSession(opts) {
     <div class="s-body"><div class="s-card"></div></div>
     <div class="s-foot"></div>`;
   const $ = s => root.querySelector(s);
-  $('.s-x').onclick = () => { if (done < 2 || confirm(t('Quit this session? Progress so far is saved.'))) finish(true); };
+  // a double tap must not reach the buttons that appear under the finger: Continue → the next question's
+  // "I don't know", Check → Continue. Taps in the first moment after the card or the buttons change are ignored.
+  let swapT = 0;
+  const swapped = () => { swapT = performance.now(); };
+  for (const el of [$('.s-body'), $('.s-foot')]) el.addEventListener('click', e => {
+    // real taps and clicks only (e.detail > 0): the keyboard shortcuts click buttons on purpose
+    if (e.detail > 0 && performance.now() - swapT < 320 && e.target.closest('button')) { e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
+  const quit = () => { if (done < 2 || confirm(t('Quit this session? Progress so far is saved.'))) { finish(true); return true; } return false; };
+  $('.s-x').onclick = quit;
+  // the phone's back button (or swipe) quits the session like the X, instead of changing the page under it or,
+  // on Android, closing the app mid-session. One history entry is shared by back-to-back sessions (Again).
+  if (!history.state?.suomitSession) history.pushState({ suomitSession: 1 }, '');
+  let popped = false;
+  const onPop = () => {
+    if (root.hidden) return;
+    if (finished) { popped = true; close(); return; }
+    if (quit()) popped = true; else history.pushState({ suomitSession: 1 }, '');
+  };
+  addEventListener('popstate', onPop);
   if (opts.seconds) timer = setInterval(() => { timeLeft--; $('.s-timer b').textContent = timeLeft; if (timeLeft <= 5) $('.s-timer').classList.add('hot'); if (timeLeft <= 0) finish(); }, 1000);
 
   function progress() {
@@ -89,7 +114,7 @@ export function runSession(opts) {
 
   function render(q) {
     const card = $('.s-card'), foot = $('.s-foot');
-    card.className = 's-card pop-in no-tap'; foot.innerHTML = ''; foot.className = 's-foot';
+    card.className = 's-card pop-in no-tap'; foot.innerHTML = ''; foot.className = 's-foot'; swapped();
     const listenBtns = q.listen || q.kind === 'intro' || q.kind === 'flash'
       ? `<div class="listen"><button class="say" data-r="1">${icon('speaker')}</button><button class="say slow" data-r=".55">${icon('slow')}</button></div>` : '';
     if (q.kind === 'intro') {
@@ -100,6 +125,7 @@ export function runSession(opts) {
         ${w.ex ? `<p class="fi ex">${fw(w.ex.fi)}<br><span class="muted">${esc(tx(w.ex.en))}</span></p>` : ''}${listenBtns}
         <p class="muted small">${t('Say it out loud twice. Saying it helps you remember.')}</p>`;
       foot.innerHTML = `<button class="btn wide go">${t('Got it')} →</button>`;
+      card.classList.remove('no-tap'); // the meaning is on the card already: its words (and the example's) can be looked up
       foot.querySelector('.go').onclick = () => {
         // follow up with a recall question 2–3 cards later
         queue.splice(Math.min(queue.length, i + 3), 0, vocabQ(w, { force: Math.random() < .5 ? 'mcFiEn' : 'mcEnFi' }));
@@ -111,8 +137,10 @@ export function runSession(opts) {
     const tag = q.skill ? q.skillName : q.tag;
     const head = `${tag ? `<div class="tag">${esc(tag)}</div>` : ''}${q.prompt}${q.hint ? `<div class="en-hint">${esc(q.hint)}</div>` : ''}${q.sub ? `<div class="sub">${esc(q.sub)}</div>` : ''}${listenBtns}`;
     if (q.kind === 'mc') {
-      card.innerHTML = head + `<div class="choices ${q.choices.some(c => c.length > 22) ? 'col' : ''}">${q.choices.map((c, k) => `<button class="choice" data-k="${k}"><span class="kn">${k + 1}</span>${q.fiChoices ? fw(c, { known: true }) : esc(c)}</button>`).join('')}</div>`;
-      card.querySelectorAll('.choice').forEach(b => b.onclick = e => { if (e.target.closest('.fw') && !b.disabled && b.closest('.answered')) return; answer(q, q.choices[+b.dataset.k], b); });
+      // one column when a choice would not fit half the width (long Finnish words cannot wrap: kaksikymmentäviisi)
+      const fit = innerWidth < 360 ? 9 : innerWidth < 430 ? 11 : 22;
+      card.innerHTML = head + `<div class="choices ${q.choices.some(c => String(c).length > fit) ? 'col' : ''}">${q.choices.map((c, k) => `<button class="choice" data-k="${k}"><span class="kn">${k + 1}</span>${q.fiChoices ? fw(c, { known: true }) : esc(c)}</button>`).join('')}</div>`;
+      card.querySelectorAll('.choice').forEach(b => b.onclick = e => { if (b.closest('.answered')) return; answer(q, q.choices[+b.dataset.k], b); });
     } else if (q.kind === 'type') {
       card.innerHTML = head + `<div class="type-wrap"><input class="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${q.numeric ? '123' : 'Kirjoita…'}" ${q.numeric ? 'inputmode="numeric"' : ''}>
         ${q.numeric ? '' : `<div class="dots"><button data-ch="ä">ä</button><button data-ch="ö">ö</button></div>`}</div>`;
@@ -162,11 +190,12 @@ export function runSession(opts) {
     if (q.dir !== 'en') speak(w.fi);
     const flip = () => {
       sfx('flip');
+      card.classList.remove('no-tap'); // flipped: the answer is out, so its words can be tapped
       card.innerHTML = `<div class="flash flipped">${front}<hr><div class="${q.dir === 'en' ? 'big fi' : 'en-big'}">${q.dir === 'en' ? fw(w.fi) : esc(meaning(w))}</div>
         ${w.gen ? `<div class="forms"><span>${t('gen')} <b>${w.gen}</b></span><span>${t('part')} <b>${w.part}</b></span><span>${t('pl')} <b>${w.pl}</b></span></div>` : ''}
         <div class="listen"><button class="say" data-r="1">${icon('speaker')}</button><button class="say slow" data-r=".55">${icon('slow')}</button></div></div>`;
       wireSay(q); if (q.dir === 'en') speak(w.fi);
-      foot.innerHTML = `<div class="grades">${[[t('Again'), 1, 'g1'], [t('Hard'), 2, 'g2'], [t('Good'), 3, 'g3'], [t('Easy'), 4, 'g4']].map(([n, g, c]) => `<button class="btn ${c}" data-g="${g}"><small>${g}</small>${n}</button>`).join('')}</div>`;
+      swapped(); foot.innerHTML = `<div class="grades">${[[t('Again'), 1, 'g1'], [t('Hard'), 2, 'g2'], [t('Good'), 3, 'g3'], [t('Easy'), 4, 'g4']].map(([n, g, c]) => `<button class="btn ${c}" data-g="${g}"><small>${g}</small>${n}</button>`).join('')}</div>`;
       foot.querySelectorAll('[data-g]').forEach(b => b.onclick = () => flashGrade(q, +b.dataset.g));
     };
     card.onclick = e => { if (!e.target.closest('.say,.fw') && !card.querySelector('.flipped')) flip(); };
@@ -197,7 +226,7 @@ export function runSession(opts) {
     const good = res.ok, first = !q._retry;
     // UI marks
     if (q.kind === 'mc') card.querySelectorAll('.choice').forEach(b => {
-      b.disabled = true; const c = q.choices[+b.dataset.k];
+      b.setAttribute('aria-disabled', 'true'); const c = q.choices[+b.dataset.k]; // (not disabled: its words stay tappable)
       if (same(c, q.answer)) b.classList.add('right'); else if (b === btn) b.classList.add('wrong');
     });
     card.querySelectorAll('input').forEach(x => { x.disabled = true; x.classList.add(good ? 'right' : 'wrong'); });
@@ -219,7 +248,8 @@ export function runSession(opts) {
     }
     if (!good && !q._retry && opts.mode !== 'speed') {
       // a missed word comes back as a typing question: you have to produce it, not just recognise it
-      const again = q.item && VOCAB_BY_ID[q.item] ? vocabQ(VOCAB_BY_ID[q.item], { force: 'typeEnFi' }) : { ...q };
+      const again = q.item && VOCAB_BY_ID[q.item] ? vocabQ(VOCAB_BY_ID[q.item], { force: 'typeEnFi' })
+        : { ...q, ...(q.choices && { choices: shuffle(q.choices) }), ...(q.tiles && { tiles: shuffle(q.tiles) }) }; // new order: not answerable by position
       queue.splice(Math.min(queue.length, i + 3 + Math.floor(Math.random() * 3)), 0, { ...again, skill: q.skill, skillName: q.skillName, _retry: true });
     }
     done++; progress();
@@ -234,7 +264,7 @@ export function runSession(opts) {
     const target = good ? null : copyTarget(q);
     if (q.sent) { const sent = store.state().sent ||= {}; sent[q.sent] = Date.now(); store.save(); }
     const { fi: full, tr } = fullAnswer(q, ansShown);
-    foot.className = 's-foot fb ' + (good ? 'good' : 'bad');
+    foot.className = 's-foot fb ' + (good ? 'good' : 'bad'); swapped();
     foot.innerHTML = `<div class="fb-txt">
         <div class="fb-h">${good ? '✓ ' + pickP(PRAISE) : '✗ Oikea vastaus:'}</div>
         ${!good && ansShown && (!full || !norm(full).includes(norm(ansShown))) && norm(tr) !== norm(ansShown) ? `<div class="fb-a">${fwIf(ansShown)}</div>` : ''}
@@ -268,7 +298,7 @@ export function runSession(opts) {
   }
 
   function onKey(e) {
-    if (root.hidden || finished) return;
+    if (root.hidden || finished || e.repeat) return; // a held key must not grade card after card
     const q = queue[i]; if (!q) return;
     const card = $('.s-card'), inInput = e.target.tagName === 'INPUT';
     if (q.kind === 'mc' && !card.classList.contains('answered') && /^[1-4]$/.test(e.key)) { const b = card.querySelectorAll('.choice')[+e.key - 1]; b?.click(); }
@@ -278,6 +308,7 @@ export function runSession(opts) {
     } else if (card.classList.contains('answered') && e.key === 'Enter' && !inInput) { e.preventDefault(); $('.s-foot .go')?.click(); }
     else if (card.classList.contains('answered') && e.key === 'Enter' && inInput) { e.preventDefault(); $('.s-foot .go')?.click(); }
     else if (q.kind === 'intro' && e.key === 'Enter') $('.s-foot .go')?.click();
+    else if (q.kind === 'tiles' && e.key === 'Enter' && !e.target.closest?.('button')) { e.preventDefault(); $('.s-foot .go')?.click(); } // Check
   }
   document.addEventListener('keydown', onKey);
 
@@ -290,7 +321,7 @@ export function runSession(opts) {
     if (total >= 1 && !quit) G.unlock('first');
     if (total >= 10 && bad === 0 && opts.mode !== 'flash') G.unlock('perfect');
     opts.onFinish?.(result);
-    const chest = total ? G.maybeChest(xpBefore) : 0;
+    const chest = total ? G.maybeChest() : 0;
     G.claimQuests(); G.checkAchievements({ session: true });
     if (quit && total < 3) { close(); if (chest) G.chestModal(chest, store.streak()); return; } // goal reached with the last answer: still say so
     showEnd(result, chest);
@@ -314,7 +345,7 @@ export function runSession(opts) {
       <div class="end-btns"><button class="btn ghost again">↻ ${t('Again')}</button><button class="btn go">${t('Continue')}</button></div>
     </div>`;
     root.querySelector('.go').onclick = () => close();
-    root.querySelector('.again').onclick = () => { close(true); opts.again?.(); };
+    root.querySelector('.again').onclick = () => { close(!!opts.again); opts.again?.(); };
     wireChest(root);
     // the "goal reached" chest opens over the end screen; leaving before that shows it on the screen you go back to,
     // never over a new session
@@ -322,8 +353,13 @@ export function runSession(opts) {
   }
   let chestT = 0, goalChest = 0;
   function close(again) {
+    if (root.hidden) return;
+    removeEventListener('popstate', onPop);
+    // leave the session's history entry (not when Again starts a new session straight away: it keeps the entry)
+    if (!again && !popped && history.state?.suomitSession) history.back();
     root.hidden = true; root.innerHTML = ''; document.body.classList.remove('in-session'); opts.onClose?.();
-    if (chestT) { clearTimeout(chestT); chestT = 0; if (!again) G.chestModal(goalChest, store.streak()); }
+    // the daily goal was reached: say so now (with Again, as a toast, so it never covers the new session)
+    if (chestT) { clearTimeout(chestT); chestT = 0; if (!again) G.chestModal(goalChest, store.streak()); else toast(`${t('Daily goal reached')} · +${goalChest} markkaa`, 'gift', 3500); }
   }
   next();
 }

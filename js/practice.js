@@ -11,6 +11,7 @@ import { startMatch } from './views/words.js';
 import { t, tx, lessonText } from './i18n.js';
 import { isFinnish } from './lexicon.js';
 import { PRACTICE_TR as PTR } from '../data/practice/tr.js';
+import { rewardXp } from './gamify.js';
 
 /** A set kind's name in the learner's language. */
 export const kindLabel = k => ({ pairs: t('Words & matching'), mc: t('Multiple choice'), gap: t('Fill the gap'), order: t('Build sentences'), tf: t('True or false'), listen: t('Listening'), read: t('Reading') })[k] || k;
@@ -24,8 +25,11 @@ const PQ = q => `<div class="big">${fwIf(q)}</div>`;
 const fiLike = s => /[äöÄÖ]/.test(s); // reading-set options with ä/ö are Finnish: shown as they are
 const vocabId = fi => { const id = 'w:' + String(fi).toLowerCase(); return VOCAB_BY_ID[id] ? id : undefined; };
 const clean = s => String(s).replace(/[.!?]+$/, '');
-/** Translate options (English ones; Finnish ones map to themselves), dropping any that become identical. */
-const trOpts = o => [...new Set(o.map(x => t(x)))];
+/** An option in the learner's language. Finnish words and single letters stay as they are: the pack has English
+ *  keys that look the same ("tie" the road is not a necktie, the letter "I" is not "ik"). */
+const tOpt = (x, fiSet) => fiSet || /^\p{L}$/u.test(x) || isFinnish(x) ? x : t(x);
+/** Translate options, dropping any that become identical. */
+const trOpts = (o, fiSet) => [...new Set(o.map(x => tOpt(x, fiSet)))];
 
 /** Compile a practice set into session questions. */
 export function setQuestions(set) {
@@ -46,12 +50,14 @@ export function setQuestions(set) {
     }
     case 'mc': return it.map(q => {
       // is the answer Finnish? Asked of the source text: a translated answer ("palabra en -e (vene)") is not Finnish
-      const ans = t(q.o[q.a]), fiQ = isFinnish(q.q), fiA = isFinnish(q.o[q.a]);
+      const fiQ = isFinnish(q.q), fiA = isFinnish(q.o[q.a]), ans = tOpt(q.o[q.a], fiA);
       // the whole Finnish of the item: a gap filled in; a Finnish question with its Finnish answer ("Mitä kuuluu?
       // Hyvää, kiitos."); else the Finnish side. Drill-like prompts (minä + ottaa, silta → si__alla) give the answer.
       const drill = /[+→…]|_{2}/.test(q.q) && !/_{3,}/.test(q.q);
-      const full = q.say || (fiQ && /_{3,}/.test(q.q) ? q.q.replace(/_{3,}/, ans) : fiQ && fiA && !drill ? `${q.q.replace(/\s*[—-]+\s*$/, '')} ${ans}` : fiA ? ans : fiQ && !drill ? q.q : '');
-      return { kind: 'mc', prompt: PQ(t(q.q)), answer: ans, choices: shuffle(trOpts(q.o)), fiChoices: fiA, say: q.say, sub: tx(q.en) || '', full, tr: tx(q.en) || tx(PTR[full]) || (fiA ? '' : ans) };
+      // an ending option ("-läinen (ä ö y)") fills the gap as just its letters: venä___ → venäläinen
+      const fill = String(ans).replace(/\s*\([^)]*\)$/, '').replace(/^-/, '');
+      const full = q.say || (fiQ && /_{3,}/.test(q.q) ? q.q.replace(/_{3,}/, fill) : fiQ && fiA && !drill ? `${q.q.replace(/\s*[—-]+\s*$/, '')} ${ans}` : fiA ? ans : fiQ && !drill ? q.q : '');
+      return { kind: 'mc', prompt: PQ(t(q.q)), answer: ans, choices: shuffle(trOpts(q.o, fiA)), fiChoices: fiA, say: q.say, sub: tx(q.en) || '', full, tr: tx(q.en) || tx(PTR[full]) || (fiA ? '' : ans) };
     });
     case 'gap': return it.map(q => {
       const acc = Array.isArray(q.a) ? q.a : [q.a];
@@ -59,8 +65,10 @@ export function setQuestions(set) {
       return { kind: 'type', strict: true, prompt: P(q.s), sub: tx(q.en) || t('Fill in the gap'), answer: acc, say: whole, full: whole, tr: tx(q.en) || tx(PTR[whole]) };
     });
     case 'order': return it.map(q => {
-      const toks = clean(q.fi).replace(/[,]/g, '').split(/\s+/);
-      return { kind: 'tiles', prompt: `<div class="big">${esc(t(q.en))}</div>`, sub: t('Build it in Finnish'), answer: toks.join(' '), tiles: shuffle(toks), say: q.fi, full: q.fi, tr: t(q.en) };
+      const toks = clean(q.fi).replace(/[,]/g, '').split(/\s+/), words = s => clean(s).replace(/[,]/g, '').split(/\s+/).join(' ');
+      // other natural word orders (data: alts) are right too
+      const alts = (q.alts || []).map(words);
+      return { kind: 'tiles', prompt: `<div class="big">${esc(t(q.en))}</div>`, sub: t('Build it in Finnish'), answer: alts.length ? [toks.join(' '), ...alts] : toks.join(' '), tiles: shuffle(toks), say: q.fi, full: q.fi, tr: t(q.en) };
     });
     case 'tf': return it.map(q => ({ kind: 'mc', prompt: P(q.s), sub: t('Totta vai tarua? (true or false)'), answer: q.a ? 'Totta' : 'Tarua', choices: ['Totta', 'Tarua'], say: q.s, full: q.s, tr: tx(q.en) }));
     case 'listen': return it.map(q => ({ kind: 'type', listen: true, prompt: `<div class="big">${icon('speaker', 'xl')}</div>`, sub: t('Listen and write what you hear'), answer: clean(q.fi), say: q.fi, full: q.fi, tr: tx(q.en), item: vocabId(q.fi) }));
@@ -71,7 +79,7 @@ export function setQuestions(set) {
 function markDone(lesson, set, r) {
   if (!r || r.quit) return;
   const S = store.state();
-  if (r.acc >= .6 && !S.res[set.src]) { S.res[set.src] = Date.now(); store.addXp(1.25); }
+  if (r.acc >= .6 && !(S.res[set.src] > 0)) { const paid = S.res[set.src]; S.res[set.src] = Date.now(); if (!paid) store.addXp(1.25); }
   store.save();
 }
 
@@ -91,7 +99,7 @@ const count = s => { const n = s.kind === 'read' ? s.text?.length || 0 : s.items
 /** Card list of sets for a lesson (used in the lesson's Practice + Resources tabs). */
 export function setCards(lesson, sets) {
   const S = store.state();
-  return sets.map(s => `<button class="pset ${S.res[s.src] ? 'done' : ''}" data-set="${setIndex(lesson, s)}">
+  return sets.map(s => `<button class="pset ${S.res[s.src] > 0 ? 'done' : ''}" data-set="${setIndex(lesson, s)}">
     <span class="ps-ico">${icon(KIND_ICON[s.kind] || 'puzzle')}</span>
     <span class="ps-t"><b>${esc(t(s.title))}</b><small>${esc(kindLabel(s.kind))} · ${count(s)}${s.note ? ' · ' + esc(t(s.note)) : ''}</small></span>
     <span class="ps-go">${icon('play')}</span></button>`).join('');
@@ -130,15 +138,16 @@ export function renderSet(el, lesson, idx) {
     if (card.classList.contains('answered')) return;
     const k = +card.dataset.k, j = +b.dataset.j, ok = set.q[k].a === j;
     answers[k] = ok; card.classList.add('answered'); card.querySelector('.choices').classList.remove('no-tap');
-    card.querySelectorAll('.choice').forEach((c, jj) => { c.disabled = true; if (jj === set.q[k].a) c.classList.add('right'); else if (c === b) c.classList.add('wrong'); });
+    card.querySelectorAll('.choice').forEach((c, jj) => { c.setAttribute('aria-disabled', 'true'); if (jj === set.q[k].a) c.classList.add('right'); else if (c === b) c.classList.add('wrong'); });
     sfx(ok ? 'ok' : 'bad');
     if (Object.keys(answers).length === nq) { btn.disabled = false; btn.textContent = t('Finish'); }
   }));
   btn.onclick = () => {
+    if (btn.dataset.done) return; btn.dataset.done = 1; btn.disabled = true; // a double click paid twice
     stopSpeaking();
     const score = Object.values(answers).filter(Boolean).length, S = store.state(), first = !S.res[set.src];
     const xp = ((first ? 15 : 3) + score * 5) / 4;
-    S.res[set.src] = S.res[set.src] || Date.now(); store.addXp(xp); const d = store.dayRec(); d.read = (d.read || 0) + 1; store.save();
+    S.res[set.src] = S.res[set.src] > 0 ? S.res[set.src] : Date.now(); store.addXp(xp); const d = store.dayRec(); d.read = (d.read || 0) + 1; store.save(); rewardXp();
     if (nq && score === nq) confetti(80);
     toast(nq ? t('{score}/{total} correct · +{xp} XP', { score, total: nq, xp: store.fmtXp(xp) }) : t('+{xp} XP', { xp: store.fmtXp(xp) }), 'read', 2400);
     location.hash = '#/lesson/' + lesson + '/res';

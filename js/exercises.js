@@ -686,7 +686,10 @@ const CASE_VERBS = [
 const CV_EN = { Menen: "I'm going to {place}.", Käyn: 'I go to {place} (and come back).', Olen: "I'm in {place}.", Asun: 'I live in {place}.', 'Olen kotoisin': "I'm from {place}.", Tulen: "I'm coming from {place}." };
 const CV_HOME = { Menen: "I'm going home.", Käyn: 'I pop home (and come back).', Olen: "I'm at home.", Tulen: "I'm coming from home." };
 const CV_WORK = { Menen: "I'm going to work.", Käyn: 'I go to work (and come back).', Olen: "I'm at work.", Tulen: "I'm coming from work." };
+// -lla places are "on / at", not "in": järvellä = at the lake (järvessä would be in the water), rannalla = on the beach
+const CV_ON = new Set(['ranta', 'parveke', 'katu']);
 const caseVerbKey = (verb, p) => p.fi === 'koti' && CV_HOME[verb] ? CV_HOME[verb] : p.fi === 'työ' && CV_WORK[verb] ? CV_WORK[verb]
+  : verb === 'Olen' && p.fi[0] === p.fi[0].toLowerCase() && /ll[aä]$/.test(F.local(p).missa) ? `I'm ${CV_ON.has(p.fi) ? 'on' : 'at'} the ${p.en}.`
   : CV_EN[verb].replace('{place}', p.fi[0] !== p.fi[0].toLowerCase() ? p.en : 'the ' + p.en);
 const caseQ = k => ({ missa: t('missä? (in / at)'), mista: t('mistä? (from)'), mihin: t('mihin? (to)') })[k];
 S.caseVerb = () => {

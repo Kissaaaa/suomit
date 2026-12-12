@@ -4,7 +4,7 @@ import { esc, fw, toast, confetti } from '../ui.js';
 import { speak, stopSpeaking, sfx } from '../audio.js';
 import { READINGS, READING_BY_ID } from '../../data/readings.js';
 import { LESSON_BY_ID } from '../../data/course.js';
-import { checkAchievements, claimQuests } from '../gamify.js';
+import { rewardXp } from '../gamify.js';
 import { rerender, go } from '../app.js';
 import { t, tx, lessonText } from '../i18n.js';
 
@@ -80,18 +80,19 @@ export function renderStory(el, id) {
     if (card.classList.contains('answered')) return;
     const k = +card.dataset.k, j = +b.dataset.j, ok = r.q[k].a === j;
     answers[k] = ok; card.classList.add('answered'); card.querySelector('.choices').classList.remove('no-tap');
-    card.querySelectorAll('.choice').forEach((c, jj) => { c.disabled = true; if (jj === r.q[k].a) c.classList.add('right'); else if (c === b) c.classList.add('wrong'); });
+    card.querySelectorAll('.choice').forEach((c, jj) => { c.setAttribute('aria-disabled', 'true'); if (jj === r.q[k].a) c.classList.add('right'); else if (c === b) c.classList.add('wrong'); });
     sfx(ok ? 'ok' : 'bad');
     const btn = el.querySelector('#done');
     if (Object.keys(answers).length === r.q.length) { btn.disabled = false; btn.textContent = '✓ ' + t('Finish story'); }
   }));
-  el.querySelector('#done').onclick = () => {
+  el.querySelector('#done').onclick = e => {
+    if (e.currentTarget.disabled) return; e.currentTarget.disabled = true; // a double click paid twice
     const score = Object.values(answers).filter(Boolean).length, first = S.reads[r.id] == null;
     S.reads[r.id] = Math.max(S.reads[r.id] || 0, score);
     const xp = (first ? 20 + score * 5 : score * 3) / 4;
     store.addXp(xp); const d = store.dayRec(); d.read = (d.read || 0) + 1; store.save();
     if (score === r.q.length) confetti(80);
     toast(t('{score}/{total} correct · +{xp} XP', { score, total: r.q.length, xp: store.fmtXp(xp) }), 'read', 2600);
-    claimQuests(); checkAchievements(); go('#/read');
+    go('#/read'); rewardXp();
   };
 }
