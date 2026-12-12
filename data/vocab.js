@@ -96,7 +96,7 @@ Hyvää päivää!|Good day!|p
 Hyvää iltaa!|Good evening!|p
 Hyvää yötä!|Good night!|p
 Näkemiin!|Goodbye! (formal)|p
-Moikka!|Bye!|p
+Moikka!|Bye! (casual)|p
 Heippa!|Bye! (casual)|p
 Nähdään!|See you!|p
 Nähdään huomenna!|See you tomorrow!|p
@@ -424,7 +424,7 @@ musta|black|a|mustan mustaa mustat
 valkoinen|white|a|valkoisen valkoista valkoiset
 harmaa|grey|a|harmaan harmaata harmaat
 ruskea|brown|a|ruskean ruskeaa ruskeat
-oranssi|orange|a|oranssin oranssia oranssit
+oranssi|orange (colour)|a|oranssin oranssia oranssit
 violetti|purple|a|violetin violettia violetit
 liila|lilac|a|liilan liilaa liilat
 vaaleanpunainen|pink|a|vaaleanpunaisen vaaleanpunaista vaaleanpunaiset
@@ -432,7 +432,7 @@ pinkki|pink (bright)|a|pinkin pinkkiä pinkit
 kultainen|golden|a|kultaisen kultaista kultaiset
 hopeinen|silver|a|hopeisen hopeista hopeiset
 vaalea|light, pale|a|vaalean vaaleaa vaaleat
-tumma|dark|a|tumman tummaa tummat
+tumma|dark (colour)|a|tumman tummaa tummat
 Minkävärinen se on?|What colour is it?|p
 
 ## clothes | m2-6 | Clothes | shirt
@@ -846,7 +846,7 @@ aamiainen|breakfast|n|aamiaisen aamiaista aamiaiset
 lounas|lunch|n|lounaan lounasta lounaat
 päivällinen|dinner|n|päivällisen päivällistä päivälliset
 välipala|snack|n|välipalan välipalaa välipalat
-appelsiini|orange|n|appelsiinin appelsiinia appelsiinit
+appelsiini|orange (fruit)|n|appelsiinin appelsiinia appelsiinit
 mansikka|strawberry|n|mansikan mansikkaa mansikat
 korvapuusti|cinnamon bun|n|korvapuustin korvapuustia korvapuustit
 lihapulla|meatball|n|lihapullan lihapullaa lihapullat
@@ -855,7 +855,7 @@ hedelmä|fruit|n|hedelmän hedelmää hedelmät
 marja|berry|n|marjan marjaa marjat
 kauppalista|shopping list|n|kauppalistan kauppalistaa kauppalistat
 ostoskori|shopping basket|n|ostoskorin ostoskoria ostoskorit
-kassi|bag (shopping)|n|kassin kassia kassit
+kassi|bag, shopping bag|n|kassin kassia kassit
 myyjä|shop assistant|n|myyjän myyjää myyjät
 Saisinko kahvin?|Could I have a coffee?|p
 Ottaisin tämän.|I'll take this one.|p

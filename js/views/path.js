@@ -9,7 +9,7 @@ import { READING_BY_ID } from '../../data/readings.js';
 import { lessonLearn, lessonPractice, lessonTest, skillDrill, lessonWords, currentLesson, wordsKnown } from '../plan.js';
 import { SKILL_NAMES, SKILL_ICON } from '../exercises.js';
 import { strength, isLearned } from '../srs.js';
-import { checkAchievements } from '../gamify.js';
+import { checkAchievements, rewardXp } from '../gamify.js';
 import { rerender, go } from '../app.js';
 import { wordRow, wireWordRows, listName } from './words.js';
 import { setsFor, setCards, wireSetCards, playSet } from '../practice.js';
@@ -112,11 +112,11 @@ export function renderLesson(el, id, tab = 'learn') {
   }
   if (tab === 'res') {
     const groups = [['video', icon('film') + ' ' + t('Watch')], ['game', icon('game') + ' ' + t('Practise & test yourself')], ['read', icon('file') + ' ' + t('Read')], ['listen', icon('headphones') + ' ' + t('Listen')]];
-    const doneN = res.filter(r => S.res[r.u]).length;
+    const doneN = res.filter(r => S.res[r.u] > 0).length;
     body.innerHTML = res.length ? `<p class="muted small">${t('The free resources linked from your course for this lesson. Tick them off for +1 XP each. {done}/{total} done.', { done: doneN, total: res.length })}</p>` + groups.map(([k, h]) => {
       const items = res.filter(r => r.t === k); if (!items.length) return '';
-      return `<h3 class="sec">${h}</h3>` + items.map(r => `<div class="res ${S.res[r.u] ? 'done' : ''}">
-        <button class="chk" data-u="${esc(r.u)}" aria-label="${t('Mark done')}">${S.res[r.u] ? '✓' : ''}</button>
+      return `<h3 class="sec">${h}</h3>` + items.map(r => `<div class="res ${S.res[r.u] > 0 ? 'done' : ''}">
+        <button class="chk" data-u="${esc(r.u)}" aria-label="${t('Mark done')}">${S.res[r.u] > 0 ? '✓' : ''}</button>
         <a href="${esc(r.u)}" target="_blank" rel="noopener" data-t="${k}" class="res-a"><b>${esc(r.n)}</b><span class="muted small">${k === 'video' ? t('plays here') : setsFor(id, r.u).length ? t('rebuilt in SuomiT · original') + ' ↗' : esc(new URL(r.u).hostname.replace('www.', '')) + ' ↗'}</span></a>
         ${setsFor(id, r.u).length ? `<button class="btn sm inapp" data-src="${esc(r.u)}">${icon('play')} ${setsFor(id, r.u).length > 1 ? t('{n} sets', { n: setsFor(id, r.u).length }) : t('Practise')}</button>` : ''}</div>`).join('');
     }).join('') : `<p class="muted">${t('No external resources for this lesson. The drills have you covered.')}</p>`;
@@ -129,7 +129,8 @@ export function renderLesson(el, id, tab = 'learn') {
     });
     body.querySelectorAll('.chk').forEach(b => b.onclick = () => {
       const u = b.dataset.u;
-      if (S.res[u]) delete S.res[u]; else { S.res[u] = Date.now(); store.addXp(1.25); toast(t('+{xp} XP', { xp: 1 }), 'check', 1200); }
+      // unticking keeps a negative mark, so ticking again does not pay the XP a second time
+      if (S.res[u] > 0) S.res[u] = -S.res[u]; else { const paid = S.res[u]; S.res[u] = Date.now(); if (!paid) { store.addXp(1.25); toast(t('+{xp} XP', { xp: 1 }), 'check', 1200); rewardXp(); } }
       store.save(); rerender();
     });
     body.querySelectorAll('.res-a[data-t=video]').forEach(a => a.addEventListener('click', e => {

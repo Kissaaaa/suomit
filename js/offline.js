@@ -6,11 +6,16 @@ const clipDB = () => self.clipDB;
 const pathOf = h => new URL(`audio/${h.slice(0, 2)}/${h}.mp3`, location.href).pathname;
 export const offlineSupported = () => 'indexedDB' in window && 'serviceWorker' in navigator;
 export const totalClips = () => AUDIO.size;
+let current = null; // the paths of this release's clips (an audio update can drop or rename clips)
+const currentPaths = () => current || (current = new Set([...AUDIO].map(pathOf)));
+/** How many of THIS release's clips are saved (old clips that are no longer used don't count). */
 export async function cachedClips() {
-  try { return await clipDB().count(); } catch { return 0; }
+  try { const cur = currentPaths(); return (await clipDB().keys()).filter(k => cur.has(k)).length; } catch { return 0; }
 }
-let running = null;
+let running = null, stopped = false;
 const listeners = new Set();
+/** Stop a running download after the clips already on their way (what is saved stays saved). */
+export function stopDownload() { if (running) stopped = true; }
 /** Is "Download everything" running right now? (app.js then waits with switching to a new version) */
 export const downloading = () => !!running;
 /** Download all missing clips. onProgress(done, total); a screen opened later can listen in too. Returns {done, failed}. */
@@ -18,6 +23,7 @@ export function downloadAllAudio(onProgress) {
   if (onProgress) listeners.add(onProgress);
   if (running) return running;
   const tell = (d, t) => listeners.forEach(f => { try { f(d, t); } catch { } });
+  stopped = false;
   running = (async () => {
     let lock = null;
     try {
@@ -26,14 +32,17 @@ export function downloadAllAudio(onProgress) {
       // the app files too, in case the browser dropped them (the service worker saves them again)
       try { navigator.serviceWorker?.controller?.postMessage('precache'); } catch { }
       await migrateAudioCache();
-      const have = new Set(await clipDB().keys().catch(() => []));
-      const todo = [...AUDIO].map(pathOf).filter(p => !have.has(p));
+      const keys = await clipDB().keys().catch(() => []), cur = currentPaths(), have = new Set(keys);
+      // clips from older releases that are no longer used: free the space
+      const stale = keys.filter(k => !cur.has(k));
+      if (stale.length) await clipDB().delAll(stale).catch(() => { });
+      const todo = [...cur].filter(p => !have.has(p));
       const total = AUDIO.size; let done = total - todo.length, failed = 0, i = 0;
       tell(done, total);
       const worker = async () => {
         let batch = [];
         const flush = async () => { if (batch.length) { const b = batch; batch = []; await clipDB().putAll(b).catch(() => { failed += b.length; }); } };
-        while (i < todo.length) {
+        while (i < todo.length && !stopped) {
           const p = todo[i++];
           // '?dl': the service worker lets this go straight to the network (it would otherwise store every clip a
           // second time, one by one, which made the download ten times slower); the key stays the plain path
@@ -45,7 +54,7 @@ export function downloadAllAudio(onProgress) {
       };
       await Promise.all(Array.from({ length: 12 }, worker));
       tell(done, total);
-      return { done, failed };
+      return { done, failed, stopped };
     } finally {
       try { await lock?.release(); } catch { }
       running = null; listeners.clear();

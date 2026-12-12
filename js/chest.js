@@ -29,9 +29,9 @@ export function wireChest(root) {
   const c = root.querySelector('.reward-chest'); if (!c) return;
   let opened = false;
   const open = () => {
-    if (opened) return; opened = true;
+    if (opened || !c.isConnected) return; opened = true; // gone: you tapped on before it opened, so stay quiet
     c.classList.add('open'); sfx('coin');
-    setTimeout(() => { c.classList.add('show'); countUp(c.querySelector('.xp .n'), +c.dataset.xp); countUp(c.querySelector('.coins .n'), +c.dataset.coins); sfx('win'); }, 350);
+    setTimeout(() => { if (!c.isConnected) return; c.classList.add('show'); countUp(c.querySelector('.xp .n'), +c.dataset.xp); countUp(c.querySelector('.coins .n'), +c.dataset.coins); sfx('win'); }, 350);
   };
   c.querySelector('.rc-box').onclick = open;
   setTimeout(() => c.classList.add('shake'), 300);

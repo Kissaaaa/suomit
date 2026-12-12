@@ -7,7 +7,7 @@
 /* ---------- live preview hero */
 .sh-hero{display:flex;align-items:center;gap:14px;padding:12px 16px;transition:border-color .2s}
 .sh-hero.trying{border-color:var(--acc2)}
-.sh-stage{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;min-width:140px}
+.sh-stage{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;min-width:140px}.sh-hero.trying .sh-stage{min-width:0}
 .sh-stage .mascot{animation:sh-bob 3s ease-in-out 2}
 .sh-info{min-width:0}
 .sh-info h3{margin:2px 0 4px;font-size:1.2rem}.sh-info h3 .muted{font-size:.95rem;font-weight:700}
@@ -26,7 +26,7 @@
 .loot-txt h3{margin:0 0 4px;font-family:var(--display);font-weight:400;font-size:1.0625rem;line-height:1.1}
 .loot-txt p{margin:0 0 4px}
 .loot-txt .btn{margin-top:6px;max-width:100%;white-space:normal;font-family:var(--font);font-weight:800;letter-spacing:0}
-@media(max-width:360px){.loot-card{gap:10px;padding:14px}.loot-art svg{width:64px;height:64px}}
+@media(max-width:360px){.loot-txt .btn{white-space:nowrap;font-size:.875rem;padding-inline:12px}.loot-card{gap:10px;padding:14px}.loot-art svg{width:64px;height:64px}}
 .loot-txt .btn .ic{color:inherit}
 .lootbox-svg{display:block;overflow:visible}
 
@@ -105,4 +105,7 @@
   .lb-wrap.open .lb-rays{opacity:.6;transform:none}
 }
 @media(max-width:520px){.shop-tabs button small{display:none}.shop-tabs button{padding:0 9px;font-size:.875rem}}
-@media(max-width:400px){.sh-stage{min-width:110px}.sh-stage .mascot{width:110px;height:110px}.loot-art .lootbox-svg{width:76px;height:76px}}
+@media(min-width:700px){.shop-tabs{flex-wrap:wrap;overflow:visible}}
+/* phones: the try bar puts its buttons on a second row, so the name and the Buy price never get cut */
+@media(max-width:400px){.try-bar{flex-wrap:wrap}.try-bar>div{flex:1 1 calc(100% - 70px)}.try-bar .btn{flex:1 1 0}
+.sh-stage{min-width:110px}.sh-stage .mascot{width:110px;height:110px}.loot-art .lootbox-svg{width:76px;height:76px}}

@@ -49,7 +49,7 @@ export function showTutorial(start = 0) {
     // a new language reloads the app; the tutorial comes back on this card in that language
     wrap.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => {
       if (b.dataset.lang === lang()) return;
-      store.setProfile({ lang: b.dataset.lang }); store.flush(); location.reload();
+      store.setProfile({ lang: b.dataset.lang, tutorial: 0 }); store.flush(); location.reload(); // (also when replayed from Settings)
     });
     wrap.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => {
       store.setProfile({ goal: +b.dataset.goal });

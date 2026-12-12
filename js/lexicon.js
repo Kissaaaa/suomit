@@ -14,8 +14,13 @@ let IDX = null, IDX_LANG = null;
 const VERB_BY_INF = Object.fromEntries(VERBS.map(v => [v.inf, { ...v, pos: 'v' }]));
 const add = (form, entry, note) => {
   if (!form) return;
-  const k = form.toLowerCase();
-  if (!IDX.has(k)) IDX.set(k, { ...entry, note });
+  const k = form.toLowerCase(), cur = IDX.get(k);
+  if (!cur) return void IDX.set(k, { ...entry, note });
+  // the same spelling from another word (tulen: tuli "fire" + tulla "I come"; teen: tee "tea" + tehdä "I do"):
+  // keep the first as the main meaning and list the others, so tap-to-translate never shows only the wrong one
+  const fi = String(entry.fi || '').toLowerCase();
+  if (fi && fi !== String(cur.fi || '').toLowerCase() && !(cur.also ||= []).some(a => a.fi.toLowerCase() === fi) && cur.also.length < 2)
+    cur.also.push({ fi: entry.fi, en: entry.en, note });
 };
 function build() {
   IDX = new Map(); IDX_LANG = lang();
@@ -72,7 +77,7 @@ function build() {
   const where = t('where? (in/at)'), whence = t('from where?'), whither = t('to where?');
   for (const p of PLACES) {
     const l = local(p), base = VOCAB_BY_ID['w:' + p.fi.toLowerCase()] || { fi: p.fi, en: p.en, pos: 'n' };
-    const e = { id: base.id, fi: p.fi, en: t(p.en), pos: 'n', gen: base.gen, part: base.part, pl: base.pl };
+    const e = { id: base.id, fi: p.fi, en: t(base.id ? base.en : p.en), pos: 'n', gen: base.gen, part: base.part, pl: base.pl }; // its own vocab meaning: a bare key ("work") can be another word's in a pack
     add(p.fi, e); add(l.missa, e, where); add(l.mista, e, whence); add(l.mihin, e, whither);
   }
   for (const n of NAMES) { add(n.gen, { fi: n.fi, en: t("{name}'s", { name: n.fi }), pos: 'name' }); add(n.ade, { fi: n.fi, en: t('{name} has… (at {name})', { name: n.fi }), pos: 'name' }); }
@@ -88,7 +93,7 @@ function build() {
   for (const [ends, en] of ENDINGS) for (const x of ends.split(' ')) add(x, { fi: '-' + x, en: t(en), pos: 'ending' }, t('ending'));
   for (const sets of Object.values(PRACTICE)) for (const st of sets) {
     const pairs = st.kind === 'pairs' ? st.items : st.kind === 'listen' ? st.items.map(q => [q.fi, q.en]) : [];
-    for (const [fi, en] of pairs) if (fi && en && !String(fi).includes(' ')) add(fi, { fi, en: t(en), pos: 'x' });
+    for (const [fi, en] of pairs) if (fi && en && !String(fi).includes(' ')) add(fi, { fi, en: t(VOCAB_BY_ID['w:' + String(fi).toLowerCase()]?.en ?? en), pos: 'x' });
   }
 }
 

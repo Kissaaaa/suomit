@@ -403,7 +403,8 @@ Licht en donker gaan net als bij ons in één woord: *vaaleansininen* (lichtblau
     title: 'Kleding',
     goals: ['Zeggen wat je aanhebt'],
     learn: [
-      { h: 'Mitä sinulla on päällä?', body: `*Minulla on päällä punainen paita, musta hattu ja siniset farkut.* (Ik heb een rood shirt, een zwarte hoed en een blauwe spijkerbroek aan.)
+      { h: 'Mitä sinulla on päällä?', body: `*Minulla on päällä punainen paita ja siniset farkut, ja päässä musta hattu.* (Ik heb een rood shirt en een blauwe spijkerbroek aan, en een zwarte hoed op.)
+Een hoed of muts is niet *päällä* maar *päässä* (op je hoofd), net zoals je in het Nederlands een hoed "op" hebt en geen hoed "aan". Schoenen en sokken zijn *jalassa*.
 *Hänellä on päällä…* = Hij/zij heeft … aan.
 Sommige kledingstukken zijn (bijna) altijd meervoud: *housut, farkut, shortsit, hanskat*. Het bijvoeglijk naamwoord gaat dan ook mee in het meervoud: *siniset farkut, mustat housut*.
 > Pas op: "een broek" is in het Nederlands enkelvoud, maar in het Fins zijn het *housut*, meervoud. Eén broek = *housut*.` },
@@ -695,7 +696,7 @@ De namen heb je niet nodig om te praten, maar grammaticaboeken en video's gebrui
 |1 *yhdeltä*|2 *kahdelta*|3 *kolmelta*|4 *neljältä*|
 |5 *viideltä*|6 *kuudelta*|7 *seitsemältä*|8 *kahdeksalta*|
 |9 *yhdeksältä*|10 *kymmeneltä*|11 *yhdeltätoista*|12 *kahdeltatoista*|
-Dagdelen (*vuorokaudenajat*): *aamulla, aamupäivällä, päivällä, iltapäivällä, illalla, yöllä* ('s ochtends, in de ochtend, overdag, 's middags, 's avonds, 's nachts).` },
+Dagdelen (*vuorokaudenajat*): *aamulla, aamupäivällä, päivällä, iltapäivällä, illalla, yöllä* ('s ochtends, in de voormiddag (later in de ochtend), overdag, 's middags, 's avonds, 's nachts).` },
     ],
   },
   'm4-4': {
@@ -748,8 +749,9 @@ Alarmnummer: **112**, hetzelfde als in Nederland en België.` }],
   'b-3': {
     title: 'Hobby\'s en vrije tijd',
     goals: ['Vertellen wat je graag doet'],
-    learn: [{ h: 'Tykkään + infinitief', body: `Waar wij "graag" zeggen, gebruikt het Fins *tykätä* + het hele werkwoord:
-*Tykkään hiihtää.* Ik ski graag. · *Pelaan jääkiekkoa.* Ik speel ijshockey.
+    learn: [{ h: 'Pidän, tykkään: iets graag doen', body: `Waar wij "graag" zeggen, gebruikt het Fins *pitää* of *tykätä* + *-sta/-stä* ("houden van"):
+*Pidän hiihtämisestä.* / *Tykkään hiihtämisestä.* Ik ski graag.
+*Tykkään hiihtää* (+ het hele werkwoord) is spreektaal: je hoort het overal, maar schrijf *hiihtämisestä*. · *Pelaan jääkiekkoa.* Ik speel ijshockey.
 *Käyn salilla kolme kertaa viikossa.* Ik ga drie keer per week naar de sportschool.` }],
   },
   'b-4': {

@@ -60,7 +60,7 @@ function route(keepScroll) {
   location.hash = '#/home';
 }
 export function renderHeader() {
-  const S = store.state(), st = store.streak(), todayMet = (S.days[store.today()]?.xp || 0) >= S.profile.goal;
+  const S = store.state(), st = store.streak(), todayMet = store.metOn(store.today());
   document.getElementById('hdr').innerHTML = `
     <a href="#/home" class="logo">Suomi<span>T</span></a>
     <div class="hstats">
@@ -150,9 +150,18 @@ async function boot() {
     sfx('tap'); buzz('light');
   }, { capture: true });
   initViewport();
-  const used = store.applyFreezes();
-  if (used) setTimeout(() => toast(used > 1 ? t('A Sisu shield saved your streak ({n} days)', { n: used }) : t('A Sisu shield saved your streak ({n} day)', { n: used }), 'shield', 4000), 600);
-  claimQuests();
+  // a new day: use Sisu shields for missed days and pay yesterday's finished quests. At start, and again when the
+  // app comes back from the background on a later day (an installed iPhone app is often resumed for days on end).
+  let day = store.today();
+  const newDay = () => {
+    const used = store.applyFreezes();
+    if (used) setTimeout(() => toast(used > 1 ? t('A Sisu shield saved your streak ({n} days)', { n: used }) : t('A Sisu shield saved your streak ({n} day)', { n: used }), 'shield', 4000), 600);
+    claimQuests();
+  };
+  newDay();
+  // a sync code in another language reloaded the app (js/views/me.js): say it worked, now in that language
+  try { if (sessionStorage.getItem('suomit.merged')) { sessionStorage.removeItem('suomit.merged'); setTimeout(() => toast(t('Progress merged!'), 'check', 3000), 400); } } catch { }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && store.today() !== day) { day = store.today(); newDay(); renderHeader(); } });
   window.addEventListener('hashchange', () => route());
   // the header is redrawn at most once per frame (one answer can save the state several times)
   let hdrQ = false;

@@ -47,7 +47,7 @@ export const THEMES = {
 export function inkOn(hex) {
   const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   const L = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-  return L > 0.4 ? '#16171c' : '#ffffff';
+  return L > 0.179 ? '#16171c' : '#ffffff'; // where black text beats white for contrast
 }
 export function applyTheme(id = store.state().profile.theme) {
   const t = THEMES[id] || THEMES.talviyo, r = document.documentElement.style;
@@ -189,7 +189,8 @@ export function openLootBox({ onClose } = {}) {
       wrap.classList.remove('in'); document.removeEventListener('keydown', key);
       setTimeout(() => wrap.remove(), 250); onClose?.(); resolve(it);
     };
-    const key = e => { if (e.key === 'Escape') close(); else if (!opened && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); reveal(); } };
+    // Escape before the reveal shows the prize first (it is paid for); a second Escape closes
+    const key = e => { if (e.key === 'Escape') { e.preventDefault(); opened ? close() : reveal(); } else if (!opened && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); reveal(); } };
     document.addEventListener('keydown', key);
     wrap.addEventListener('click', e => {
       if (!opened) return reveal();
@@ -219,13 +220,26 @@ export function quests(day = store.today()) {
   return out.map(q => ({ ...q, title: q.title(q.target()), target: q.target(), prog: Math.min(q.target(), d[q.metric] || 0), claimed: !!d.qc?.[q.id] }));
 }
 export function claimQuests() {
-  const d = store.dayRec(); let n = 0;
-  for (const q of quests()) if (q.prog >= q.target && !q.claimed) {
-    d.qc[q.id] = 1; store.addCoins(q.coins); n++;
-    toast(t('Quest done: {quest}', { quest: q.title }) + ` · +${q.coins} ${icon('coin')}`, 'list', 3000);
+  let n = 0;
+  // yesterday too: a quest finished at 23:50 is still paid when the app is next opened after midnight
+  for (const day of [store.dayOffset(store.today(), -1), store.today()]) {
+    if (!store.state().days[day]) continue;
+    const d = store.dayRec(day); let k = 0;
+    for (const q of quests(day)) if (q.prog >= q.target && !q.claimed) {
+      d.qc[q.id] = 1; store.addCoins(q.coins); n++; k++;
+      toast(t('Quest done: {quest}', { quest: q.title }) + ` · +${q.coins} ${icon('coin')}`, 'list', 3000);
+    }
+    if (k && quests(day).every(q => q.claimed)) unlock('questmaster');
   }
-  if (n) { sfx('coin'); store.save(); if (quests().every(q => q.claimed)) unlock('questmaster'); }
+  if (n) { sfx('coin'); store.save(); }
   return n;
+}
+/** After XP earned outside a practice session (stories, Match, tongue twisters, resources): the daily-goal chest,
+ *  quests and achievements, exactly as at the end of a session. */
+export function rewardXp() {
+  const chest = maybeChest();
+  claimQuests(); checkAchievements();
+  if (chest) chestModal(chest, store.streak());
 }
 
 // ------------------------------------------------------------ achievements
@@ -279,9 +293,10 @@ export function checkAchievements(ctx = {}) {
 }
 
 // ------------------------------------------------------------ chest when the daily goal is first reached
-export function maybeChest(xpBefore) {
-  const goal = store.state().profile.goal, d = store.dayRec();
-  if (xpBefore < goal && d.xp >= goal && !d.chest) {
+export function maybeChest() {
+  const d = store.dayRec();
+  // once a day (d.chest), whatever earned the XP: a session, a story, a Match game or a ticked resource
+  if (store.metOn(store.today()) && !d.chest) {
     d.chest = 1;
     const roll = Math.random();
     const reward = roll < .08 ? 60 : roll < .3 ? 30 : 15 + Math.floor(Math.random() * 10);

@@ -392,7 +392,8 @@ Claro/oscuro van delante: *vaaleansininen* (azul claro), *tummansininen* (azul o
     goals: ['Decir qué llevas puesto'],
     learn: [
       { h: 'Mitä sinulla on päällä?', body: `"¿Qué llevas puesto?" se dice literalmente "¿qué tienes encima?":
-*Minulla on päällä punainen paita, musta hattu ja siniset farkut.*
+*Minulla on päällä punainen paita ja siniset farkut, ja päässä musta hattu.*
+Un sombrero o un gorro no está *päällä* sino *päässä* (en la cabeza); los zapatos y los calcetines están *jalassa*.
 Como en español "los pantalones" o "los vaqueros", algunas prendas van (casi) siempre en plural: *housut, farkut, shortsit, hanskat*. Su adjetivo va también en plural: *siniset farkut, mustat housut*.
 *Hänellä on päällä…* = Él/ella lleva puesto…` },
       { h: 'Comprar ropa', body: `|*Voinko auttaa?*|¿Puedo ayudarte?|
@@ -738,7 +739,8 @@ Número de emergencias: **112**, el mismo que en España.` }],
   'b-3': {
     title: 'Aficiones y tiempo libre',
     goals: ['Hablar de lo que te gusta hacer'],
-    learn: [{ h: 'Tykkään + infinitivo', body: `*Tykkään hiihtää.* Me gusta esquiar. Con un verbo, como en español, va en infinitivo.
+    learn: [{ h: 'Pidän, tykkään: me gusta', body: `*Pidän hiihtämisestä.* / *Tykkään hiihtämisestä.* Me gusta esquiar. *Pitää* y *tykätä* llevan *-sta/-stä* ("gustar de").
+*Tykkään hiihtää* (+ infinitivo, como en español) es lengua hablada: lo oirás a todas horas, pero por escrito usa *hiihtämisestä*.
 *Pelaan jääkiekkoa.* Juego al hockey sobre hielo. (Sin "a"/"al": el deporte va en partitivo.)
 Como en español distinguimos "jugar" y "tocar", el finés tiene *pelata* (deportes, juegos) y *soittaa* (instrumentos): *Soitan kitaraa.* Toco la guitarra.
 *Käyn salilla kolme kertaa viikossa.* Voy al gimnasio tres veces por semana.` }],
