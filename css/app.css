@@ -384,7 +384,8 @@ textarea.code{min-height:120px;font-family:ui-monospace,monospace;font-size:.75r
 .tile-ans .tile{animation:tilein .3s var(--spring)}@keyframes tilein{from{transform:scale(.7);opacity:.3}}
 .s-foot{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:14px 16px calc(14px + env(safe-area-inset-bottom));max-width:680px;width:100%;margin:0 auto}
 .s-foot .btn{flex:1}.s-foot .btn.ghost{flex:.6}
-.s-foot.fb{flex-direction:column;align-items:stretch;max-width:none;border-radius:var(--r-sheet) var(--r-sheet) 0 0;animation:slideup .42s var(--ease);box-shadow:var(--edge-float),var(--e3)}
+.s-foot.fb{flex-direction:column;align-items:stretch;max-width:none;border-radius:var(--r-sheet) var(--r-sheet) 0 0;animation:slideup .42s var(--ease);box-shadow:var(--e3);position:relative}
+.s-foot.fb::before{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid color-mix(in srgb,var(--ink) 11%,transparent);border-bottom:0;pointer-events:none;-webkit-mask:linear-gradient(#000 35%,transparent 85%);mask:linear-gradient(#000 35%,transparent 85%)}
 @keyframes slideup{from{transform:translateY(100%)}}
 .s-foot.fb>*{max-width:648px;width:100%;margin:0 auto}
 .s-foot.good{--fb:color-mix(in srgb,var(--good) 16%,var(--float))}.s-foot.bad{--fb:color-mix(in srgb,var(--bad) 14%,var(--float))}
