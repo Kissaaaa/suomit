@@ -133,9 +133,10 @@ export function speak(text, { rate, onend } = {}) {
 export const stopSpeaking = () => { stopClip(); window.speechSynthesis?.cancel(); };
 
 // ---------- sfx
-// iPhone: Web Audio is muted by the silent switch and can get cut off when a voice clip starts. The 'playback'
-// audio session (Safari 17+) makes the sounds behave like the voice clips: they play like media does.
-try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
+// iPhone (Safari 17+): the 'ambient' audio session mixes SuomiT's sounds and voice clips with your own music or
+// podcast instead of pausing it ('playback' stopped Spotify / Apple Music on every sound). Like game sounds, they
+// then follow the silent switch.
+try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) { }
 let ctx, out;
 const wake = () => {
   try {
