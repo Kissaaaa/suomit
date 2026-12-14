@@ -90,14 +90,14 @@ export function grant(id, why) {
 }
 export function buy(it) {
   if (it.kind === 'freeze') {
-    if (store.freezesOwned() >= 3) return toast(t('You can hold max 3 shields'), 'shield'), false;
-    if (!store.spend('freeze:' + Date.now(), it.price)) return toast(t('Not enough markkaa yet'), 'coin'), false;
-    sfx('coin'); toast(t('Sisu shield ready!'), 'shield'); return true;
+    if (store.freezesOwned() >= 3) return sfx('error'), toast(t('You can hold max 3 shields'), 'shield'), false;
+    if (!store.spend('freeze:' + Date.now(), it.price)) return sfx('error'), toast(t('Not enough markkaa yet'), 'coin'), false;
+    sfx('buy'); toast(t('Sisu shield ready!'), 'shield'); return true;
   }
   if (owns(it.id)) return false;
   if (it.price == null) return toast(t('This one is a reward: earn it, or find it in a Yllätyslaatikko'), 'lock'), false;
-  if (!store.spend('buy:' + it.id, it.price)) return toast(t('Not enough markkaa yet'), 'coin'), false;
-  store.state().owned[it.id] = 1; store.save(); sfx('coin'); toast(t('{item} is yours!', { item: itemName(it) }), 'bag');
+  if (!store.spend('buy:' + it.id, it.price)) return sfx('error'), toast(t('Not enough markkaa yet'), 'coin'), false;
+  store.state().owned[it.id] = 1; store.save(); sfx('buy'); toast(t('{item} is yours!', { item: itemName(it) }), 'bag');
   unlock('shopper');
   return true;
 }
@@ -159,7 +159,7 @@ export function openLootBox({ onClose } = {}) {
   if (!store.spend('box:' + Date.now(), LOOT_PRICE)) return Promise.resolve(null);
   const it = pool[Math.floor(Math.random() * pool.length)];
   store.state().owned[it.id] = 1; store.save();
-  sfx('coin'); unlock('shopper');
+  sfx('buy'); unlock('shopper');
   return new Promise(resolve => {
     const wrap = document.createElement('div');
     wrap.className = 'lb-wrap'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', 'Yllätyslaatikko');
@@ -194,7 +194,7 @@ export function openLootBox({ onClose } = {}) {
     document.addEventListener('keydown', key);
     wrap.addEventListener('click', e => {
       if (!opened) return reveal();
-      if (e.target.closest('[data-eq]')) { equip(it); sfx('tap'); toast(t('Wearing {item}', { item: itemName(it) }), it.kind === 'theme' ? 'palette' : 'shirt'); close(); }
+      if (e.target.closest('[data-eq]')) { equip(it); sfx('equip'); toast(t('Wearing {item}', { item: itemName(it) }), it.kind === 'theme' ? 'palette' : 'shirt'); close(); }
       else if (e.target.closest('[data-close]')) close();
     });
   });

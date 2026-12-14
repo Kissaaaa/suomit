@@ -3991,4 +3991,6 @@ export default {
   "or:": "o:",
   "Stop the download": "Detener la descarga",
   "More practice": "Más práctica",
+  "Skip: I know this one": "Saltar: esta me la sé",
+  "Your answer": "Tu respuesta",
 };

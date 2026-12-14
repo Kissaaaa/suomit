@@ -172,25 +172,56 @@ function note(freq, t0 = 0, dur = 0.18, gain = 0.09, bend = 0) {
     o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.03);
   }
 }
-/** A tiny filtered click, like a key on a phone keyboard. */
-function click(gain = 0.05, freq = 2400) {
-  const c = ctx, t = c.currentTime + 0.003, n = Math.floor(c.sampleRate * 0.012), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
-  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6);
-  const src = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
-  src.buffer = b; bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 1.4; g.gain.value = gain;
-  src.connect(bp).connect(g).connect(out); src.start(t);
+// ---------- the button sounds of NeduGames (src/ui/sound/uiSound.ts there): every one is a soft low-mid tap (a steady
+// sine with a soft attack and a breath of filtered noise for its edge) or a few soft notes. Same pitches, lengths and
+// levels: Nedu's master is 0.16 × 0.6, here the cues go through `ui`, scaled to match.
+let ui = null;
+const uiBus = () => { if (!ui) { ui = ctx.createGain(); ui.gain.value = 0.096 / 0.9; ui.connect(out); } return ui; };
+function voice(from, at, length, gain, attack = 0.008) {
+  const c = ctx, start = c.currentTime + at, o = c.createOscillator(), env = c.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(from, start);
+  env.gain.setValueAtTime(0.0001, start); env.gain.linearRampToValueAtTime(gain, start + attack); env.gain.exponentialRampToValueAtTime(0.0001, start + length);
+  o.connect(env).connect(uiBus()); o.start(start); o.stop(start + length + 0.05);
 }
+let breathBuf = null;
+function breath(at, length, gain, freq) {
+  const c = ctx;
+  if (!breathBuf) { const n = Math.ceil(c.sampleRate * 0.1); breathBuf = c.createBuffer(1, n, c.sampleRate); const d = breathBuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }
+  const src = c.createBufferSource(), f = c.createBiquadFilter(), env = c.createGain(), start = c.currentTime + at;
+  src.buffer = breathBuf; f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.value = freq;
+  env.gain.setValueAtTime(0.0001, start); env.gain.linearRampToValueAtTime(gain, start + 0.003); env.gain.exponentialRampToValueAtTime(0.0001, start + length);
+  src.connect(f).connect(env).connect(uiBus()); src.start(start); src.stop(start + length + 0.05);
+}
+const softTap = ({ at = 0, pitch, length = 0.05, gain = 1, air = 0.22, airFreq = 1700 }) => { voice(pitch, at, length, gain, 0.004); if (air > 0) breath(at, 0.016, gain * air, airFreq); };
+const chime = (notes, { at = 0, step = 0.06, length = 0.3, gain = 0.2, attack = 0.012 } = {}) => notes.forEach((p, i) => voice(p, at + i * step, length, gain, attack));
 let lastTap = 0;
+const once = () => { const n = performance.now(); if (n - lastTap < 80) return false; lastTap = n; return true; }; // one sound per tap, however many handlers ask
 const SFX = {
-  tap: () => { const n = performance.now(); if (n - lastTap < 80) return; lastTap = n; click(0.045); }, // one click per tap, however many handlers ask
-  flip: () => click(0.05, 1600),
+  tap: () => once() && softTap({ pitch: 392, length: 0.055, gain: 0.32 }),
+  select: () => once() && (softTap({ pitch: 392, length: 0.05, gain: 0.3 }), softTap({ at: 0.06, pitch: 587.33, length: 0.08, gain: 0.24, air: 0.12 })),
+  back: () => once() && (softTap({ pitch: 440, length: 0.045, gain: 0.28 }), softTap({ at: 0.055, pitch: 329.63, length: 0.07, gain: 0.26, air: 0.12 })),
+  on: () => once() && softTap({ pitch: 493.88, length: 0.05, gain: 0.3 }),
+  off: () => once() && softTap({ pitch: 349.23, length: 0.05, gain: 0.3 }),
+  equip: () => { lastTap = performance.now(); softTap({ pitch: 392, length: 0.05, gain: 0.3 }); chime([523.25, 659.25], { at: 0.06, step: 0.06, length: 0.16, gain: 0.2 }); },
+  buy: () => { lastTap = performance.now(); softTap({ pitch: 329.63, length: 0.06, gain: 0.34 }); chime([523.25, 698.46], { at: 0.06, step: 0.07, length: 0.3, gain: 0.22 }); },
+  error: () => { lastTap = performance.now(); softTap({ pitch: 246.94, length: 0.09, gain: 0.32, air: 0.1 }); softTap({ at: 0.12, pitch: 207.65, length: 0.13, gain: 0.3, air: 0.1 }); },
+  flip: () => softTap({ pitch: 493.88, length: 0.05, gain: 0.3 }),
   ok: () => { note(1046.5, 0, 0.16, 0.07); note(1568, 0.075, 0.32, 0.075); },             // soft two-note "pling" (C6 → G6)
   combo: () => { note(1046.5, 0, 0.14, 0.06); note(1318.5, 0.07, 0.14, 0.06); note(1568, 0.14, 0.36, 0.07); },
   bad: () => { note(330, 0, 0.2, 0.09, 0.82); note(247, 0.09, 0.26, 0.07, 0.9); },          // low, round "dum-dum", never harsh
   coin: () => { note(1760, 0, 0.1, 0.05); note(2349, 0.06, 0.28, 0.05); },
   win: () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => note(f, i * 0.09, 0.42, 0.06)),
 };
+// A press's own sound waits until the click's handlers have run: a handler that plays a cue of its own (equip, buy,
+// an error, a right or wrong answer) then replaces it, so one press makes one sound (as in NeduGames).
+const PRESS = new Set(['tap', 'select', 'back', 'on', 'off']);
+let pending = null;
+export function press(kind) {
+  const id = pending = {};
+  setTimeout(() => { if (pending === id) { pending = null; sfx(kind); } }, 0);
+}
 export function sfx(name) {
+  if (!PRESS.has(name)) pending = null;
   if (!state().profile.sound) return;
   // no tap yet: an AudioContext could not play anyway, and creating one then costs up to ~170 ms at start-up
   if (!ctx && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;

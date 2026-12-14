@@ -26,6 +26,36 @@ export function copyTarget(q) {
   return s;
 }
 
+/** Your answer against the right one: the letters that are not shared (by the longest common run of letters) are
+ *  marked, in yours what is wrong or extra, in the right one what you missed. → [yoursHTML, rightHTML] */
+export function diffMarks(a, b) {
+  const A = [...a], B = [...b], n = A.length, m = B.length, low = s => s.toLocaleLowerCase('fi');
+  const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = low(A[i]) === low(B[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const inA = new Array(n).fill(false), inB = new Array(m).fill(false);
+  for (let i = 0, j = 0; i < n && j < m;) {
+    if (low(A[i]) === low(B[j])) { inA[i++] = inB[j++] = true; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+  }
+  const mark = (chars, keep) => { let out = '', open = false; chars.forEach((c, k) => { if (!keep[k] !== open) { out += open ? '</mark>' : '<mark>'; open = !open; } out += esc(c); }); return out + (open ? '</mark>' : ''); };
+  return [mark(A, inA), mark(B, inB)];
+}
+
+/** Long text in a text field: press and drag sideways to see its start or end (also once it is answered). */
+export function dragScroll(inp) {
+  if (!inp) return;
+  let x0 = 0, s0 = 0, id = null, moved = false;
+  inp.addEventListener('pointerdown', e => { if (inp.scrollWidth <= inp.clientWidth) return; id = e.pointerId; x0 = e.clientX; s0 = inp.scrollLeft; moved = false; });
+  inp.addEventListener('pointermove', e => {
+    if (e.pointerId !== id) return;
+    const dx = e.clientX - x0;
+    if (!moved && Math.abs(dx) < 6) return;
+    if (!moved) { moved = true; try { inp.setPointerCapture(id); } catch { } }
+    inp.scrollLeft = s0 - dx; e.preventDefault();
+  });
+  const end = e => { if (e.pointerId === id) id = null; };
+  inp.addEventListener('pointerup', end); inp.addEventListener('pointercancel', end);
+}
+
 /** What the feedback shows for every answer: the whole Finnish answer (a sentence where there is one) and what it
  *  means in the learner's language. Questions say it themselves (full, tr); otherwise it is worked out from the answer. */
 export function fullAnswer(q, ans) {
@@ -141,11 +171,12 @@ export function runSession(opts) {
       const fit = innerWidth < 360 ? 9 : innerWidth < 430 ? 11 : 22;
       card.innerHTML = head + `<div class="choices ${q.choices.some(c => String(c).length > fit) ? 'col' : ''}">${q.choices.map((c, k) => `<button class="choice" data-k="${k}"><span class="kn">${k + 1}</span>${q.fiChoices ? fw(c, { known: true }) : esc(c)}</button>`).join('')}</div>`;
       card.querySelectorAll('.choice').forEach(b => b.onclick = e => { if (b.closest('.answered')) return; answer(q, q.choices[+b.dataset.k], b); });
+      foot.innerHTML = `<button class="know" data-quiet aria-label="${esc(t('Skip: I know this one'))}" title="${esc(t('Skip: I know this one'))}">${icon('skip')}</button>`;
     } else if (q.kind === 'type') {
       card.innerHTML = head + `<div class="type-wrap"><input class="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${q.numeric ? '123' : 'Kirjoita…'}" ${q.numeric ? 'inputmode="numeric"' : ''}>
         ${q.numeric ? '' : `<div class="dots"><button data-ch="ä">ä</button><button data-ch="ö">ö</button></div>`}</div>`;
-      foot.innerHTML = `<button class="btn ghost skip" data-quiet>${t("I don't know")}</button><button class="btn go" data-quiet>${t('Check')}</button>`;
-      const inp = card.querySelector('.ans');
+      foot.innerHTML = `<button class="know" data-quiet aria-label="${esc(t('Skip: I know this one'))}" title="${esc(t('Skip: I know this one'))}">${icon('skip')}</button><button class="btn ghost skip" data-quiet>${t("I don't know")}</button><button class="btn go" data-quiet>${t('Check')}</button>`;
+      const inp = card.querySelector('.ans'); dragScroll(inp);
       card.querySelectorAll('[data-ch]').forEach(b => b.onpointerdown = e => { e.preventDefault(); const s = inp.selectionStart; inp.value = inp.value.slice(0, s) + b.dataset.ch + inp.value.slice(inp.selectionEnd); inp.setSelectionRange(s + 1, s + 1); });
       inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (inp.value.trim()) answer(q, inp.value); } };
       foot.querySelector('.go').onclick = () => inp.value.trim() ? answer(q, inp.value) : inp.focus();
@@ -165,13 +196,14 @@ export function runSession(opts) {
         const b = e.target.closest('.tile'); if (!b || locked()) return;
         const src = bank.querySelector(`[data-k="${b.dataset.src}"]`); src.classList.remove('used'); src.disabled = false; b.remove();
       };
-      foot.innerHTML = `<button class="btn ghost skip" data-quiet>${t("I don't know")}</button><button class="btn go" data-quiet>${t('Check')}</button>`;
+      foot.innerHTML = `<button class="know" data-quiet aria-label="${esc(t('Skip: I know this one'))}" title="${esc(t('Skip: I know this one'))}">${icon('skip')}</button><button class="btn ghost skip" data-quiet>${t("I don't know")}</button><button class="btn go" data-quiet>${t('Check')}</button>`;
       foot.querySelector('.go').onclick = () => {
         if (!ans.children.length) { ans.classList.remove('shake'); void ans.offsetWidth; ans.classList.add('shake'); return; }
         answer(q, [...ans.children].map(x => x.textContent).join(' '));
       };
       foot.querySelector('.skip').onclick = () => answer(q, '');
     }
+    foot.querySelector('.know')?.addEventListener('click', () => knowIt(q));
     wireSay(q);
     if (q.listen) { // the big speaker / phone / cloud picture in the prompt plays the sound too
       const big = card.querySelector('.big');
@@ -218,6 +250,21 @@ export function runSession(opts) {
     store.save();
   }
 
+  /** The red » button: you know this one. Counted as a right answer, no feedback sheet, and graded Easy so the
+   *  word comes back much later. */
+  function knowIt(q) {
+    const card = $('.s-card');
+    if (card.classList.contains('answered')) return;
+    card.classList.add('answered');
+    ok++; combo++; addXp(opts.mode === 'speed' ? 1.25 : q._retry ? 1.25 : 2.5);
+    sfx('ok'); buzz('ok');
+    track(true, q);
+    if (q.item && !graded.has(q.item)) { graded.add(q.item); store.grade(q.item, 4); }
+    if (q.sent) { const sent = store.state().sent ||= {}; sent[q.sent] = Date.now(); store.save(); }
+    stopSpeaking();
+    done++; progress(); i++; next();
+  }
+
   function answer(q, input, btn) {
     const card = $('.s-card'), foot = $('.s-foot');
     if (card.classList.contains('answered')) return;
@@ -229,7 +276,7 @@ export function runSession(opts) {
       b.setAttribute('aria-disabled', 'true'); const c = q.choices[+b.dataset.k]; // (not disabled: its words stay tappable)
       if (same(c, q.answer)) b.classList.add('right'); else if (b === btn) b.classList.add('wrong');
     });
-    card.querySelectorAll('input').forEach(x => { x.disabled = true; x.classList.add(good ? 'right' : 'wrong'); });
+    card.querySelectorAll('input').forEach(x => { x.readOnly = true; x.blur(); x.classList.add(good ? 'right' : 'wrong'); }); // readonly: a long answer can still be dragged sideways
     card.querySelector('.tile-ans')?.classList.add(good ? 'right' : 'wrong');
     // scoring
     if (good) {
@@ -264,17 +311,21 @@ export function runSession(opts) {
     const target = good ? null : copyTarget(q);
     if (q.sent) { const sent = store.state().sent ||= {}; sent[q.sent] = Date.now(); store.save(); }
     const { fi: full, tr } = fullAnswer(q, ansShown);
+    // typed and wrong: your answer and the right one, the letters that differ marked in each
+    const typed = !good && q.kind === 'type' && String(input || '').trim() ? String(input).trim().replace(/\s+/g, ' ') : '';
+    const diff = typed ? diffMarks(typed, String(res.best || ansShown)) : null;
     foot.className = 's-foot fb ' + (good ? 'good' : 'bad'); swapped();
     foot.innerHTML = `<div class="fb-txt">
         <div class="fb-h">${good ? '✓ ' + pickP(PRAISE) : '✗ Oikea vastaus:'}</div>
-        ${!good && ansShown && (!full || !norm(full).includes(norm(ansShown))) && norm(tr) !== norm(ansShown) ? `<div class="fb-a">${fwIf(ansShown)}</div>` : ''}
-        ${full ? `<div class="fb-a fi">${hl(fw(full), norm(full) === norm(ansShown) ? '' : ansShown)}</div>` : ''}
+        ${diff ? `<div class="diff"><div class="d-you" aria-label="${esc(t('Your answer'))}"><span class="d-ic">✗</span><span class="fi">${diff[0]}</span></div><div class="d-ok"><span class="d-ic">✓</span><span class="fi">${diff[1]}</span></div></div>` : ''}
+        ${!good && !diff && ansShown && (!full || !norm(full).includes(norm(ansShown))) && norm(tr) !== norm(ansShown) ? `<div class="fb-a">${fwIf(ansShown)}</div>` : ''}
+        ${full && !(diff && norm(full) === norm(res.best || ansShown)) ? `<div class="fb-a fi">${hl(fw(full), norm(full) === norm(ansShown) ? '' : ansShown)}</div>` : ''}
         ${tr && norm(tr) !== norm(full) ? `<div class="fb-tr">${esc(tr)}</div>` : ''}
-        ${q.reveal ? `<div class="muted small">${fwIf(q.reveal)}</div>` : ''}
+        ${q.reveal && ![tr, full].some(x => x && norm(x) === norm(q.reveal)) ? `<div class="muted small">${fwIf(q.reveal)}</div>` : ''}
         ${note}${q.explain && (!good || res.grade !== 'exact') ? `<div class="explain">${q.explain}</div>` : ''}
       </div>
-      ${target ? `<div class="copy"><label class="copy-l">${t('Type it to continue: {word}', { word: `<b class="fi">${esc(target)}</b>` })}</label>
-        <div class="copy-row"><input class="ans copy-in" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Kirjoita…">
+      ${target ? `<div class="copy">
+        <div class="copy-row"><input class="ans copy-in" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="${esc(target)}" aria-label="${esc(t('Type it to continue: {word}', { word: target }))}">
         <div class="dots"><button data-ch="ä">ä</button><button data-ch="ö">ö</button></div></div></div>` : ''}
       <div class="fb-btns">${q.say ? `<button class="say-a" aria-label="${t('Listen')}">${icon('speaker')}</button>` : ''}<button class="btn go" ${target ? 'disabled' : ''}>${good ? t('Continue') : target ? t('Type it first') : t('Got it')}</button></div>`;
     // the right/wrong sound first, then the voice (on iPhone a starting voice clip can cut the sound off)
@@ -283,7 +334,7 @@ export function runSession(opts) {
     foot.querySelector('.say-a')?.addEventListener('click', () => speak(q.say));
     const go = foot.querySelector('.go'); go.onclick = () => { if (!go.disabled) { i++; next(); } };
     if (target) {
-      const inp = foot.querySelector('.copy-in');
+      const inp = foot.querySelector('.copy-in'); dragScroll(inp);
       const matches = () => gradeAnswer({ kind: 'type', answer: target }, inp.value, { strictDots: true }).grade === 'exact';
       const update = () => { const m = matches(); if (m && go.disabled) sfx('tap'); go.disabled = !m; go.textContent = m ? t('Continue') : t('Type it first'); inp.classList.toggle('right', m); };
       inp.addEventListener('input', update);
