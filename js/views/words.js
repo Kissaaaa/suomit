@@ -19,7 +19,7 @@ export const listName = l => l.id === 'mine' && l.name === 'My words' ? t('My wo
 export function wordRow(w) {
   const c = store.state().cards[w.id], s = strength(c), saved = store.state().lists.some(l => l.items.includes(w.id));
   return `<button class="wrow" data-id="${esc(w.id)}"><div class="wr-t"><b class="fi">${esc(w.fi)}</b><span>${esc(meaning(w))}</span></div>
-    <div class="wr-r">${saved ? `<span title="${t('In a list')}">` + icon('pin') + '</span>' : ''}<span class="str" title="${t('memory strength')}"><i style="width:${Math.round(s * 100)}%;${!c ? 'opacity:0' : ''}"></i></span></div></button>`;
+    <div class="wr-r">${saved ? `<span title="${t('In a list')}">` + icon('pin') + '</span>' : ''}${c ? `<span class="str" title="${t('memory strength')}"><i style="width:${Math.round(s * 100)}%"></i></span>` : ''}</div></button>`;
 }
 export function wireWordRows(root) { root.querySelectorAll('.wrow').forEach(b => b.onclick = () => wordDetail(b.dataset.id)); }
 

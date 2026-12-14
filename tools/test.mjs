@@ -381,6 +381,37 @@ section('store');
   for (const [o, n] of [[5, 20], [12, 50], [25, 100], [40, 150], [60, 250], [7, 28]]) { store.replace({ v: 2, profile: { goal: o }, days: { [day(-1)]: { xp: 9, coins: 3 } } }); eq(S().profile.goal, n, `v2 goal ${o} → ${n}`); eq(S().days[day(-1)].xp, 9, 'v2 day XP untouched'); }
 }
 
+// Backup codes from EVERY version must keep working (people move devices and links with them). This one was made
+// the way the first version (Nov 2026) made them: v1 XP numbers, an old word id, gzip + base64url without padding.
+{
+  const V1_CODE = 'SUOMIT1.H4sIAAAAAAAAE3VUwW7bMAz9lYCnDVCC2LPd1ZdhwG7DTttt6EF1lFqLLLqSnCwL_O8jJdtJ0dYXUzT5HvlI-QJHqDMBjVMyqB3Zd1WRbadHwNDvbvz3i793uNdGQX0BKzt6w1drJQh4QmmgLinE42ApMbhBCWhlH3Tj56MjUKi3m3sBR9QN51OuD0434RsGittL4ykwtCqiO3VEGwajAsXJIeDPXsnDDPd2laOATvoGA1fZSnpBr3skgL1kSjsYI8Cq5jDbDRp0FPbk1BkofSfPnpPzbV6ts2ydl3z62xNRvuVwbT3bVBIbn8iHBJZXDHsiGQQXThH0wWgflKUgAY_KUzHU-_MMV3Kxz82CzqVTq9FYyKv5c3XlribqrEzUXEukzifq6sqczcxFYp4px5GsvcN_HMRe3ysbRYvq1zfaEw9XiifLas8BQZqjPmNaJJawjgLy8Q0EXoZQx0nE_hrpdlHlEwMhW3QsNtQBcZSbjDvpfVTOyN4rMllPya3EgX9e1nI3qOQrt9clONW9NH_QHnB1UMbgCu2XiSVxVDNDfmXIXjDcvWYoFgZW7KCN8Uk9o7xHGzvqsnUWmYJ0UwNKuqhdWtw0D7oHND6i9Tom5gzp1IRHNzPp4wirGNM8yfH7ApqAoNNW0U5P1_DHeXVCFlSADqrjuFnYd5SgCdQdOoSH29_AKCZ40x3yK_x3HZqW9uQ1-sM7P5Fs5C-DD9hxExMXWXvNxfNBAG8etHr14ZfseuXUR2AJZNOmQLcMIkKWcaxJO0LE7hHjdaK9jew5X_zAyUU2jv8B1y7BpeMEAAA';
+  const b64 = s => Buffer.from(s).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const plain = 'SUOMIT0.' + b64(JSON.stringify({ v: 3, profile: { name: 'Plain', updated: 5 }, days: { '2026-12-01': { xp: 12, coins: 4 } }, cards: { 'w:kissa': { s: 2, d: 5, reps: 1, lapses: 0, last: 9, due: 9 } } }));
+  const variants = [['first-version code', V1_CODE], ['code with line breaks and spaces (copied from a mail)', '  ' + V1_CODE.replace(/(.{50})/g, '$1\n ') + '\n'],
+    ['backup .txt file content', V1_CODE + '\r\n']];
+  for (const [name, code] of variants) {
+    store.resetAll();
+    let data = null; try { data = await store.decodeCode(code); } catch (e) { ok(false, `${name}: decodes (${e.message})`); continue; }
+    store.merge(data);
+    const s = store.state();
+    eq(s.days['2026-11-25']?.xp, 30, `${name}: v1 XP converted (120 → 30)`);
+    ok(s.days['2026-11-25']?.met, `${name}: met day kept`);
+    ok(s.cards['w:talo'] && s.cards['w:mitä kello on?'], `${name}: cards kept, renamed word moved`);
+    eq(s.lists.map(l => l.name), ['My words', 'Kitchen'], `${name}: word lists kept`);
+    ok(s.lists[0].items.includes('w:mitä kello on?') && s.lists[0].items.includes('c:moro') && s.custom['c:moro']?.fi === 'moro', `${name}: list items and own words kept`);
+    eq(s.profile.name, 'Anna', `${name}: profile kept`); eq(s.profile.theme, 'revontulet', `${name}: theme kept`);
+    ok(s.owned['theme:revontulet'] && s.owned['hat:pipo'] && s.spent['theme:revontulet'] === 150, `${name}: purchases kept`);
+    eq([s.lessons['m1-1']?.stars, s.reads.r1, s.best.match, s.ach.first], [3, 4, 41, 1764100000500], `${name}: lessons, stories, records, achievements kept`);
+  }
+  store.resetAll(); store.merge(await store.decodeCode(plain));
+  ok(store.state().cards['w:kissa'] && store.state().profile.name === 'Plain', 'uncompressed SUOMIT0 code works');
+  for (const [bad, msg] of [['hello', 'Not a SuomiT sync code'], ['', 'Not a SuomiT sync code'], [V1_CODE.slice(0, 200), 'This sync code is damaged or incomplete']]) {
+    let m = ''; try { await store.decodeCode(bad); } catch (e) { m = e.message; }
+    eq(m, msg, `bad code "${bad.slice(0, 12)}…" → ${msg}`);
+  }
+  store.resetAll();
+}
+
 // loading a real save in a FRESH module instance (the store reads localStorage at import time; a const declared
 // after `let S = load()` once made every existing save load as empty)
 {

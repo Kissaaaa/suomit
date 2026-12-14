@@ -4,7 +4,7 @@
 
 **A game-like Finnish trainer for phone and Mac.** SuomiT turns a beginner Finnish course (Modules 1–4, plus a bonus module) into daily, bite-sized sessions built on how memory actually works: spaced repetition, active recall, typed production and lots of mixed practice.
 
-**Live:** https://pipeli-prog.github.io/suomit/
+**Live:** https://kissaaaa.github.io/suomit/
 
 ## Features
 

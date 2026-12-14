@@ -23,15 +23,14 @@ export function renderMe(el) {
         <div class="lvl-bar"><div style="width:${(xp - lo) / (hi - lo) * 100}%"></div><span>${t('Level {n} · {xp}/{next} XP', { n: lv, xp: store.fmtXp(xp - lo), next: hi - lo })}</span></div></div>
     </section>
     <section class="stats4">
-      <div><b>${icon('flame')} ${store.streak()}</b><span>${t('streak')}</span></div><div><b>${icon('trophy')} ${store.bestStreak()}</b><span>${t('best streak')}</span></div>
-      <div><b>${icon('book')} ${store.learnedCount()}</b><span>${t('words learned')}</span></div><div><b>${icon('sprout')} ${store.matureCount()}</b><span>${t('long-term')}</span></div>
+      <div><b>${icon('flame')} ${store.streak()}</b><span>${t('streak')}</span></div>
+      <div><b>${icon('book')} ${store.learnedCount()}</b><span>${t('words learned')}</span></div>
       <div><b>${icon('star')} ${fmtNum(store.fmtXp(xp))}</b><span>${t('total XP')}</span></div><div><b>${icon('target')} ${ans ? Math.round(okN / ans * 100) : 0}%</b><span>${t('accuracy')}</span></div>
-      <div><b>${icon('shield')} ${store.freezesOwned()}</b><span>${t('Sisu shields')}</span></div><div><b>${icon('coin')} ${fmtNum(store.coins())}</b><span>markkaa</span></div>
     </section>
     <section class="card"><h3>${icon('calendar')} ${t('Streak calendar')}</h3><div id="cal"></div></section>
     <section class="card"><h3>${t('Reviews coming up')}</h3><div class="fc">${fc.map((n, i) => `<div><div class="fcb" style="height:${n / fmax * 100}%"></div><b>${n}</b><span>${i === 0 ? t('now') : i === 1 ? t('tmrw') : '+' + i}</span></div>`).join('')}</div></section>
     ${skills.length ? `<section class="card"><h3>${t('Grammar skills')}</h3>${skills.map(([k, c]) => `<div class="skrow"><span>${icon(SKILL_ICON[k] || 'puzzle')} ${esc(SKILL_NAMES[k] || k)}</span><div class="mini-bar"><div style="width:${Math.round((c.acc || 0) * 100)}%"></div></div><b>${Math.round((c.acc || 0) * 100)}%</b></div>`).join('')}</section>` : ''}
-    <section class="card"><h3>${t('Achievements')} · ${Object.keys(S.ach).length}/${ACH.length}</h3><div class="achs">${ACH.map(a => `<div class="ach ${S.ach[a.id] ? 'on' : ''}" title="${esc(achDesc(a))}"><span>${icon(a.icon)}</span><b>${esc(a.name)}</b><small>${esc(achDesc(a))}</small></div>`).join('')}</div></section>
+    <details class="card fold"><summary><h3>${t('Achievements')}</h3><span class="fold-n">${Object.keys(S.ach).length}/${ACH.length}</span>${icon('chev')}</summary><div class="achs">${[...ACH].sort((a, b) => !!S.ach[b.id] - !!S.ach[a.id]).map(a => `<div class="ach ${S.ach[a.id] ? 'on' : ''}" title="${esc(achDesc(a))}"><span>${icon(a.icon)}</span><b>${esc(a.name)}</b><small>${esc(achDesc(a))}</small></div>`).join('')}</div></details>
     <div class="grid2"><a class="tile-btn" href="#/shop"><span>${icon('bag')}</span><b>Kauppa</b><small>${t('animals, themes & surprise boxes')}</small></a><a class="tile-btn" href="#/settings"><span>${icon('gear')}</span><b>${t('Settings')}</b><small>${t('goal, voice, sync')}</small></a></div>
     <a class="card story-link" href="#/about"><span>${icon('flask')}</span><div><b>${t('Why SuomiT works')}</b><div class="muted small">${t('The learning science behind the app')}</div></div><span class="arrow">›</span></a>`;
   renderCalendar(el.querySelector('#cal'));
@@ -238,5 +237,5 @@ export function renderAbout(el) {
       [icon('flame') + ' ' + t('Habit, not punishment'), t('Streaks, quests and rewards keep you coming back, but mistakes never cost you anything. Mistakes are how the scheduler learns what to repeat.')],
     ].map(([h, p]) => `<section class="card"><h3>${h}</h3><p>${p}</p></section>`).join('')}
   <section class="card"><h3>${icon('calendar')} ${t('The 20-minute routine')}</h3><ol><li>${t('Daily mix (reviews + new words + grammar)')}</li><li>${t('One lesson or one grammar drill')}</li><li>${t('5 minutes of Finnish input: Selkouutiset, a story or a podcast')}</li><li>${t('Say every answer out loud')}</li></ol></section>
-  <p class="muted small">${t('Course structure follows the Basic Finnish Club modules. All explanations, exercises and stories are original SuomiT content; linked resources belong to their creators. Full write-up with sources: {link}.', { link: '<a href="https://github.com/pipeli-prog/suomit/blob/main/LEARNING_SCIENCE.md" target="_blank" rel="noopener">LEARNING_SCIENCE.md</a>' })}</p>`;
+  <p class="muted small">${t('Course structure follows the Basic Finnish Club modules. All explanations, exercises and stories are original SuomiT content; linked resources belong to their creators. Full write-up with sources: {link}.', { link: '<a href="https://github.com/Kissaaaa/suomit/blob/main/LEARNING_SCIENCE.md" target="_blank" rel="noopener">LEARNING_SCIENCE.md</a>' })}</p>`;
 }
