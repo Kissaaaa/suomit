@@ -382,7 +382,7 @@ textarea.code{min-height:120px;font-family:ui-monospace,monospace;font-size:.75r
 .tile:active{transform:scale(.93)}
 .tile.used{color:transparent;background:var(--wash);box-shadow:none;pointer-events:none}
 .tile-ans .tile{animation:tilein .3s var(--spring)}@keyframes tilein{from{transform:scale(.7);opacity:.3}}
-.s-foot{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:14px 16px calc(14px + env(safe-area-inset-bottom));max-width:680px;width:100%;margin:0 auto}
+.s-foot{display:flex;gap:10px;justify-content:space-between;align-items:stretch;padding:14px 16px calc(14px + env(safe-area-inset-bottom));max-width:680px;width:100%;margin:0 auto}
 .s-foot .btn{flex:1}.s-foot .btn.ghost{flex:.6}
 .s-foot.fb{flex-direction:column;align-items:stretch;max-width:none;border-radius:var(--r-sheet) var(--r-sheet) 0 0;animation:slideup .42s var(--ease);box-shadow:var(--e3);position:relative}
 .s-foot.fb::before{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid color-mix(in srgb,var(--ink) 11%,transparent);border-bottom:0;pointer-events:none;-webkit-mask:linear-gradient(#000 35%,transparent 85%);mask:linear-gradient(#000 35%,transparent 85%)}
@@ -391,8 +391,8 @@ textarea.code{min-height:120px;font-family:ui-monospace,monospace;font-size:.75r
 .s-foot.good{--fb:color-mix(in srgb,var(--good) 16%,var(--float))}.s-foot.bad{--fb:color-mix(in srgb,var(--bad) 14%,var(--float))}
 .s-foot.fb{background:linear-gradient(180deg,var(--fb) 0%,var(--fb) 52%,color-mix(in srgb,var(--fb) 45%,var(--bg)) 80%,var(--bg) 100%)}
 /* the red » button: skip, I know this one */
-.know{flex:none;width:52px;height:52px;border-radius:var(--r-sm);display:grid;place-items:center;background:linear-gradient(180deg,color-mix(in srgb,var(--bad) 90%,#fff),color-mix(in srgb,var(--bad) 92%,#000));color:#fff;box-shadow:var(--lit-edge),0 6px 18px color-mix(in srgb,var(--bad) 28%,transparent);transition:transform .12s var(--ease)}
-.know:active{transform:scale(.94)}.know .ic{width:22px;height:22px;stroke-width:2.6}
+.know{flex:none;width:48px;min-height:48px;border-radius:var(--r-sm);display:grid;place-items:center;background:linear-gradient(180deg,color-mix(in srgb,var(--bad) 90%,#fff),color-mix(in srgb,var(--bad) 92%,#000));color:#fff;box-shadow:var(--lit-edge),0 6px 18px color-mix(in srgb,var(--bad) 28%,transparent);transition:transform .12s var(--ease)}
+.know:active{transform:scale(.97)}.know .ic{width:22px;height:22px;stroke-width:2.6}
 /* what you typed against the answer: the letters that differ, marked */
 .diff{display:grid;gap:4px;margin:4px 0 6px;font-size:1.15rem;line-height:1.35;overflow-wrap:anywhere}
 .diff>div{display:flex;gap:8px;align-items:baseline}.d-ic{flex:none;width:1.1em;font-weight:900;text-align:center}
