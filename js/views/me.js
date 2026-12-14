@@ -102,7 +102,7 @@ export function renderShop(el, tab) {
   el.querySelectorAll('.item').forEach(b => b.onclick = () => {
     const it = shopItem(b.dataset.id); if (!it) return;
     if (it.kind === 'freeze') { buy(it); return rerender(); }
-    if (owns(it.id)) { tryOn = null; equip(it); sfx('tap'); return rerender(); }
+    if (owns(it.id)) { tryOn = null; equip(it); sfx('equip'); return rerender(); }
     tryOn = tryOn === it.id ? null : it.id; sfx('flip');
     rerender();
   });

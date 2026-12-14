@@ -333,7 +333,7 @@ textarea.code{min-height:120px;font-family:ui-monospace,monospace;font-size:.75r
 .danger-zone{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--bad) 40%,transparent)}
 
 /* ---------- practice session */
-#session{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+#session{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0;
   background:radial-gradient(70% 40% at 50% -10%,color-mix(in srgb,var(--acc) 18%,transparent),transparent 70%),linear-gradient(180deg,var(--bg2),var(--bg) 55%)}
 #session[hidden]{display:none}
 .s-top{display:flex;align-items:center;gap:12px;padding:12px 16px;max-width:680px;width:100%;margin:0 auto}
@@ -372,7 +372,7 @@ textarea.code{min-height:120px;font-family:ui-monospace,monospace;font-size:.75r
 .choice.wrong{background:color-mix(in srgb,var(--bad) 20%,var(--glass));box-shadow:inset 0 0 0 2px var(--bad)}
 .choice:disabled,.choice[aria-disabled=true]{cursor:default}
 .type-wrap{display:flex;flex-direction:column;gap:8px}
-.ans{width:100%;padding:16px 18px;font-family:var(--round);font-size:1.3rem;font-weight:700;border-radius:var(--r-opt);border:0;background:var(--well);box-shadow:inset 0 0 0 1px var(--line);outline:none}
+.ans{touch-action:pan-y;width:100%;padding:16px 18px;font-family:var(--round);font-size:1.3rem;font-weight:700;border-radius:var(--r-opt);border:0;background:var(--well);box-shadow:inset 0 0 0 1px var(--line);outline:none}
 .ans:focus{box-shadow:inset 0 0 0 2px var(--acc)}.ans.right{box-shadow:inset 0 0 0 2px var(--good)}.ans.wrong{box-shadow:inset 0 0 0 2px var(--bad);text-decoration:line-through;text-decoration-color:var(--bad)}
 .dots{display:flex;gap:8px}.dots button{width:52px;height:44px;border-radius:var(--r-sm);background:var(--glass);box-shadow:var(--edge);font-family:var(--round);font-size:1.25rem;font-weight:800;transition:transform .12s var(--ease)}.dots button:active{transform:scale(.92)}
 .tile-ans{min-height:64px;display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-radius:var(--r-opt);box-shadow:inset 0 0 0 1px var(--line);background:var(--well);margin-bottom:18px;align-content:flex-start}
@@ -387,13 +387,24 @@ textarea.code{min-height:120px;font-family:ui-monospace,monospace;font-size:.75r
 .s-foot.fb{flex-direction:column;align-items:stretch;max-width:none;border-radius:var(--r-sheet) var(--r-sheet) 0 0;animation:slideup .42s var(--ease);box-shadow:var(--edge-float),var(--e3)}
 @keyframes slideup{from{transform:translateY(100%)}}
 .s-foot.fb>*{max-width:648px;width:100%;margin:0 auto}
-.s-foot.good{background:color-mix(in srgb,var(--good) 16%,var(--float))}.s-foot.bad{background:color-mix(in srgb,var(--bad) 14%,var(--float))}
+.s-foot.good{--fb:color-mix(in srgb,var(--good) 16%,var(--float))}.s-foot.bad{--fb:color-mix(in srgb,var(--bad) 14%,var(--float))}
+.s-foot.fb{background:linear-gradient(180deg,var(--fb) 0%,var(--fb) 52%,color-mix(in srgb,var(--fb) 45%,var(--bg)) 80%,var(--bg) 100%)}
+/* the red » button: skip, I know this one */
+.know{flex:none;width:52px;height:52px;border-radius:var(--r-sm);display:grid;place-items:center;background:linear-gradient(180deg,color-mix(in srgb,var(--bad) 90%,#fff),color-mix(in srgb,var(--bad) 92%,#000));color:#fff;box-shadow:var(--lit-edge),0 6px 18px color-mix(in srgb,var(--bad) 28%,transparent);transition:transform .12s var(--ease)}
+.know:active{transform:scale(.94)}.know .ic{width:22px;height:22px;stroke-width:2.6}
+/* what you typed against the answer: the letters that differ, marked */
+.diff{display:grid;gap:4px;margin:4px 0 6px;font-size:1.15rem;line-height:1.35;overflow-wrap:anywhere}
+.diff>div{display:flex;gap:8px;align-items:baseline}.d-ic{flex:none;width:1.1em;font-weight:900;text-align:center}
+.d-you{color:var(--ink2)}.d-you .d-ic{color:var(--bad)}.d-ok .d-ic{color:var(--good-ink)}.d-ok{font-weight:700}
+.diff mark{color:inherit;border-radius:4px;padding:0 1px}
+.d-you mark{background:color-mix(in srgb,var(--bad) 38%,transparent);text-decoration:line-through;text-decoration-color:var(--bad)}
+.d-ok mark{background:color-mix(in srgb,var(--good) 34%,transparent)}
 .fb-h{font-family:var(--display);font-size:1.25rem;line-height:1.1}.good .fb-h{color:var(--good-ink)}.bad .fb-h{color:var(--bad)}
 .fb-a{font-size:1.15rem;margin:2px 0 4px;overflow-wrap:anywhere}.fb-a .hl{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;font-weight:700}
 .fb-tr{font-size:1rem;color:var(--ink);opacity:.82;margin:0 0 6px;line-height:1.35}
 .warn{margin:6px 0;padding:7px 11px;border-radius:12px;background:color-mix(in srgb,var(--warn) 16%,transparent);font-size:.9rem}
 .explain{margin:6px 0;font-size:.88rem;color:var(--ink2);line-height:1.5}.explain b{color:var(--ink)}
-.copy{margin-top:10px!important}.copy-l{display:block;font-weight:700;color:var(--ink2);margin-bottom:6px}.copy-l b{color:var(--ink)}
+.copy{margin-top:10px!important}.copy-in::placeholder{color:var(--ink2);opacity:.75}
 .copy-row{display:flex;gap:8px;align-items:center}.copy-row .ans{flex:1;min-width:0;padding:12px 14px;font-size:1.15rem}.copy-row .dots button{width:44px}
 /* keyboard open (iPhone): the session is pinned to the visible area, so tighten it */
 .kb-open #session{padding-bottom:0}.kb-open .s-top{padding-top:6px;padding-bottom:6px}.kb-open .s-body{padding-bottom:6px}

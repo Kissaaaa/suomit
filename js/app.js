@@ -5,7 +5,7 @@ import { initViewport } from './viewport.js';
 import { icon } from './icons.js';
 import { applyTheme, claimQuests } from './gamify.js';
 import { initWordTaps, closePop, toast, fmtNum } from './ui.js';
-import { sfx, buzz } from './audio.js';
+import { sfx, buzz, press } from './audio.js';
 import { maybeShowTutorial } from './tutorial.js';
 import { lookup } from './lexicon.js';
 import { renderHome } from './views/home.js';
@@ -144,10 +144,15 @@ async function boot() {
   initWordTaps();
   // every button and link answers a tap with a soft click (+ a light haptic tick). Answer buttons are left out:
   // they get the right/wrong sound instead.
+  // The sounds are NeduGames' (js/audio.js): back / close go down, a switch, chip or tab flicks up (on) or down (off),
+  // the big Start buttons confirm with two taps up, everything else is one soft tap.
   document.addEventListener('click', e => {
-    const b = e.target.closest('button, a, .chip, label.tog, [role="button"]');
+    const b = e.target.closest('button, a, .chip, label.tog, summary, [role="button"]');
     if (!b || b.disabled || b.closest('.choice, [data-quiet]')) return;
-    sfx('tap'); buzz('light');
+    const toggle = b.closest('label.tog, .chip, .tabs a, .tabs button, [role="tab"], summary');
+    const on = toggle && (b.matches('label.tog') ? !b.querySelector('input')?.checked : b.matches('summary') ? !b.parentElement.open : !b.classList.contains('on'));
+    press(toggle ? (on ? 'on' : 'off') : b.closest('.back, .x, .x-sm, .s-x, [data-close], #untry') ? 'back' : b.closest('.big-btn, #mix, .btn.go, .lb-btns [data-eq]') ? 'select' : 'tap');
+    buzz('light');
   }, { capture: true });
   initViewport();
   // a new day: use Sisu shields for missed days and pay yesterday's finished quests. At start, and again when the
