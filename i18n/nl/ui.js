@@ -3990,4 +3990,5 @@ export default {
   "This sync code is damaged or incomplete": "Deze synchronisatiecode is beschadigd of onvolledig",
   "or:": "of:",
   "Stop the download": "Download stoppen",
+  "More practice": "Meer oefenen",
 };

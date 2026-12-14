@@ -29,7 +29,7 @@ export function renderPath(el) {
       const st = S.lessons[l.id]?.stars || 0, off = [0, 1, 2, 1][i % 4];
       return `<a class="node ${st ? 'done' : ''} ${l === cur ? 'cur' : ''} ${l.revision ? 'rev' : ''}" style="--off:${off}" href="#/lesson/${l.id}">
           <span class="n-ico">${icon(l.icon)}</span>${l === cur ? `<span class="here">${t('START')}</span>` : ''}
-          <span class="n-lbl">${esc(lessonText(l).title)}</span>${stars(st)}${wordBar(wordsKnown(l), 'node-w')}</a>`;
+          <span class="n-lbl">${esc(lessonText(l).title)}</span>${st ? stars(st) : ''}${wordBar(wordsKnown(l), 'node-w')}</a>`;
     }).join('')}</div></section>`;
   }).join('');
   setTimeout(() => el.querySelector('.node.cur')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 80);
@@ -48,7 +48,6 @@ export function renderLesson(el, id, tab = 'learn') {
       <div class="muted small">${t('Module {n} · Lesson {k}', { n: mod.n === 5 ? t('Bonus') : mod.n, k: LESSONS.filter(x => x.mod === l.mod).indexOf(l) + 1 })}</div>
       <h1>${esc(lt.title)}</h1><div class="fi">${fw(l.fi)}</div>
       ${stars(rec.stars)}
-      <div class="star-help small muted">${t('★ finish the lesson · ★★ practice ≥ 85% · ★★★ test ≥ 90%')}</div>
       ${(() => { const k = wordsKnown(l); return k.total ? `<a class="l-words" href="#/lesson/${id}/words">${wordBar(k)}<span class="small">${esc(t('You know {n} of {total} words', { n: k.known, total: k.total }))}</span></a>` : ''; })()}
     </div>
     <nav class="tabs">${tabs.map(([k, n]) => `<a class="${k === tab ? 'on' : ''}" href="#/lesson/${id}/${k}">${n}</a>`).join('')}</nav>

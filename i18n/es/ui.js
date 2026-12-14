@@ -3990,4 +3990,5 @@ export default {
   "This sync code is damaged or incomplete": "Este código de sincronización está dañado o incompleto",
   "or:": "o:",
   "Stop the download": "Detener la descarga",
+  "More practice": "Más práctica",
 };
