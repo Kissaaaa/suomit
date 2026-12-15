@@ -91,6 +91,7 @@ export function runSession(opts) {
   const queue = [...opts.questions];
   const total0 = queue.length;
   const graded = new Set(), skillStats = {};
+  let noListen = false; // "Can't listen now": the rest of this session skips every listening question
   let i = 0, combo = 0, bestCombo = 0, ok = 0, bad = 0, xp = 0, done = 0, finished = false, startT = Date.now(), qStart = 0;
   const coinsBefore = store.coins();
   let timer = null, timeLeft = opts.seconds || 0;
@@ -135,7 +136,8 @@ export function runSession(opts) {
 
   function next() {
     if (finished) return;
-    if (i >= queue.length) return finish();
+    while (noListen && queue[i]?.listen) queue.splice(i, 1);
+    if (i >= queue.length) return finish(noListen && ok + bad < 1);
     const q = queue[i];
     qStart = Date.now();
     render(q);
@@ -147,6 +149,7 @@ export function runSession(opts) {
     card.className = 's-card pop-in no-tap'; foot.innerHTML = ''; foot.className = 's-foot'; swapped();
     const listenBtns = q.listen || q.kind === 'intro' || q.kind === 'flash'
       ? `<div class="listen"><button class="say" data-r="1">${icon('speaker')}</button><button class="say slow" data-r=".55">${icon('slow')}</button></div>` : '';
+    const earOff = q.listen ? `<button class="no-ear" data-quiet>${icon('mute')}<span>${t("Can't listen now")}</span></button>` : '';
     if (q.kind === 'intro') {
       const w = q.word;
       card.innerHTML = `<div class="tag new">${t('New word')}</div>
@@ -165,7 +168,7 @@ export function runSession(opts) {
     }
     if (q.kind === 'flash') return renderFlash(q);
     const tag = q.skill ? q.skillName : q.tag;
-    const head = `${tag ? `<div class="tag">${esc(tag)}</div>` : ''}${q.prompt}${q.hint ? `<div class="en-hint">${esc(q.hint)}</div>` : ''}${q.sub ? `<div class="sub">${esc(q.sub)}</div>` : ''}${listenBtns}`;
+    const head = `${tag ? `<div class="tag">${esc(tag)}</div>` : ''}${q.prompt}${q.hint ? `<div class="en-hint">${esc(q.hint)}</div>` : ''}${q.sub ? `<div class="sub">${esc(q.sub)}</div>` : ''}${listenBtns}${earOff}`;
     if (q.kind === 'mc') {
       // one column when a choice would not fit half the width (long Finnish words cannot wrap: kaksikymmentäviisi)
       const fit = innerWidth < 360 ? 9 : innerWidth < 430 ? 11 : 22;
@@ -204,6 +207,12 @@ export function runSession(opts) {
       foot.querySelector('.skip').onclick = () => answer(q, '');
     }
     foot.querySelector('.know')?.addEventListener('click', () => knowIt(q));
+    card.querySelector('.no-ear')?.addEventListener('click', () => {
+      if (card.classList.contains('answered')) return;
+      noListen = true; stopSpeaking(); sfx('off');
+      toast(t('No more listening questions in this lesson.'));
+      next();
+    });
     wireSay(q);
     if (q.listen) { // the big speaker / phone / cloud picture in the prompt plays the sound too
       const big = card.querySelector('.big');
