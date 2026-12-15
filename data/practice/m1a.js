@@ -398,7 +398,7 @@ export default {
         { q: 'Kuinka paljon se maksaa?', en: 'Choose the best answer.', o: ['Se maksaa viisi euroa.', 'Se on kotona.', 'Kello on viisi.'], a: 0 },
         { q: 'Leipä maksaa euron. Paljonko leipä maksaa?', o: ['1 €', '10 €', '11 €'], a: 0 },
         { q: 'Pizza maksaa kaksitoista euroa ja limsa kolme euroa. Paljonko ne maksavat yhteensä?', en: 'How much do they cost together?', o: ['15 €', '12 €', '9 €'], a: 0 },
-        { q: 'Myyjä sanoo: ”Kymmenen euroa, kiitos.” Annat kaksikymmentä euroa. Paljonko saat takaisin?', en: 'You pay with 20 €. How much change do you get?', o: ['10 €', '20 €', '30 €'], a: 0 },
+        { q: 'Myyjä sanoo: ”Kymmenen euroa, kiitos.” Annat kaksikymmentä euroa. Paljonko saat takaisin?', en: 'You pay with €20. How much change do you get?', o: ['10 €', '20 €', '30 €'], a: 0 },
       ] },
 
     // Yle: YKI training, basic level (links to exercise pages)

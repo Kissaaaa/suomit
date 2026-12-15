@@ -245,7 +245,7 @@ const many = (sk, n = 400) => Array.from({ length: n }, () => E.SKILLS[sk]());
   for (const q of many('harmony')) ok(q.choices.length === 2, 'harmony: two choices');
   // prices: listening uses an unambiguous spoken form
   for (const q of many('prices')) if (q.kind === 'type') for (const a of q.answer) ok(F.gradeAnswer(q, a, { strictDots: true }).ok, `prices accepts "${a}"`);
-  for (const q of many('prices')) if (q.kind === 'mc') { const [e, c = '0'] = q.answer.replace(' €', '').split(','); ok(q.say === `Se maksaa ${F.priceSay(+e, +c)}.`, `prices say ${q.say}`); }
+  for (const q of many('prices')) if (q.kind === 'mc') { const [e, c = '0'] = q.answer.replace(/\s?€/, '').split(/[.,]/); ok(/^€\d/.test(q.answer), `price shown euro sign first: ${q.answer}`); ok(q.say === `Se maksaa ${F.priceSay(+e, +c)}.`, `prices say ${q.say}`); }
   // clock: 12-hour words
   for (const q of many('clock')) if (q.kind === 'type') { const [h, m] = strip(q.prompt).split(':').map(Number); eq(answers(q)[0], F.clockWords(h, m)[0], 'clock canonical'); }
   // genitivePron: possessive suffix forms

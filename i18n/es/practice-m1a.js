@@ -404,7 +404,7 @@ export default {
   "Pizza maksaa kaksitoista euroa ja limsa kolme euroa. Paljonko ne maksavat yhteensä?": "Pizza maksaa kaksitoista euroa ja limsa kolme euroa. Paljonko ne maksavat yhteensä?",
   "How much do they cost together?": "¿Cuánto cuestan las dos cosas juntas?",
   "Myyjä sanoo: ”Kymmenen euroa, kiitos.” Annat kaksikymmentä euroa. Paljonko saat takaisin?": "Myyjä sanoo: ”Kymmenen euroa, kiitos.” Annat kaksikymmentä euroa. Paljonko saat takaisin?",
-  "You pay with 20 €. How much change do you get?": "Pagas con 20 €. ¿Cuánto te devuelven?",
+  "You pay with €20. How much change do you get?": "Pagas con €20. ¿Cuánto te devuelven?",
   "YKI-style reading: at the kiosk": "Lectura estilo YKI: en el quiosco",
   "read a short shop dialogue and answer": "lee un diálogo corto en una tienda y responde",
   "Liisa is at the kiosk.": "Liisa está en el quiosco.",

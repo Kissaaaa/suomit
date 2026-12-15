@@ -14,7 +14,7 @@
 //  - composed English sentences used as one key (t(enPresent(v, p)) = "he/she speaks", "I'm wearing a red shirt"),
 //    because Dutch/Spanish inflect them differently. i18nKeys() enumerates every one of those from the data.
 // MC meaning choices and the answer go through the same t(), and choices are kept distinct AFTER translation.
-import { t, tx, lang } from './i18n.js';
+import { t, tx, lang, money } from './i18n.js';
 import { VOCAB, VOCAB_BY_ID, TOPIC_BY_ID } from '../data/vocab.js';
 import { VERBS } from '../data/verbs.js';
 import { COUNTRIES, PLACES, POSTPOSITIONS, POSTPOS_THINGS, POSTPOS_REFS, NAMES, OPPOSITES, DAYS, MONTHS, SEASONS, RELDAYS, LETTERS, MINIMAL_PAIRS } from '../data/grammar.js';
@@ -198,7 +198,7 @@ S.numbersSpoken = () => {
   return type(P(spoken[0]), String(n), { sub: t('Spoken number → digits'), say: spoken[0], numeric: true, full: spoken[0], tr: `${n} · ${t('written')}: ${F.numWord(n)}` });
 };
 export const PRICE_CENTS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90];
-const priceStr = (e, c) => `${e},${String(c).padStart(2, '0')} €`.replace(',00', '');
+const priceStr = (e, c) => money(`${e},${String(c).padStart(2, '0')} €`.replace(',00', ''));
 S.prices = () => {
   const listen = Math.random() >= .5;
   // listening prices use whole tens of cents: every one of those sentences has a recorded clip (PRICE_CENTS)

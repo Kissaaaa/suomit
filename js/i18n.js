@@ -35,8 +35,11 @@ export function t(en, vars) {
     const x = dict[en];
     if (x != null) s = x; else if (/[A-Za-z]/.test(en)) miss.add(en); // numbers and lone ä/ö are never English
   }
-  return vars ? fill(String(s), vars) : s;
+  if (vars) s = fill(String(s), vars);
+  return typeof s === 'string' && s.includes('€') ? money(s) : s;
 }
+/** Prices the learner's way: Finnish writes "3,50 €", the learner reads "€3,50" (English "€3.50"). */
+export const money = s => String(s).replace(/(\d+(?:,\d{1,2})?)\s?€/g, (m, n) => '€' + (cur === 'en' ? n.replace(',', '.') : n));
 /** t() for a value that may be missing or not a string (data fields). */
 export const tx = v => (typeof v === 'string' && v ? t(v) : v);
 
