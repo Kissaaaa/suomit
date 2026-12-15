@@ -3993,4 +3993,6 @@ export default {
   "More practice": "Más práctica",
   "Skip: I know this one": "Saltar: esta me la sé",
   "Your answer": "Tu respuesta",
+  "Can't listen now": "No puedo escuchar ahora",
+  "No more listening questions in this lesson.": "No habrá más preguntas de escucha en esta lección.",
 };

@@ -3993,4 +3993,6 @@ export default {
   "More practice": "Meer oefenen",
   "Skip: I know this one": "Overslaan: dit weet ik",
   "Your answer": "Jouw antwoord",
+  "Can't listen now": "Kan nu niet luisteren",
+  "No more listening questions in this lesson.": "Geen luistervragen meer in deze les.",
 };
