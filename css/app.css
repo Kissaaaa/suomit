@@ -537,3 +537,38 @@ h3 .ic,.sec .ic{color:var(--acc2);margin-right:2px}
 .tw.done{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--good) 55%,transparent),var(--lift)}.tw-ok{color:var(--good-ink)}
 .tw-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .off-app{margin:8px 0 2px;display:flex;gap:6px;align-items:center;font-weight:600}.off-app.ok{color:var(--good-ink)}.off-app svg{width:1.1em;height:1.1em}
+
+/* Add to Home Screen guide (js/install.js): pictures of the browser's own buttons, the one to tap ringed in the accent */
+.ig-well{fill:var(--wash2);stroke:var(--rim)}.ig-hi{fill:color-mix(in srgb,var(--acc) 25%,transparent);stroke:var(--acc)}
+.ig-q{color:var(--ink2)}.ig-ink{color:var(--ink)}.ig-fill{fill:var(--ink)}.ig-fill2{fill:var(--ink2)}.ig-line{fill:none;stroke:var(--ink2)}.ig-ok{fill:var(--good)}
+.ig-txt{fill:var(--ink);font:400 7.5px var(--display)}
+.ig-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:4px 6px;border-radius:9px;border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 25%,transparent);color:var(--ink);font:800 9px/1.1 var(--font)}.ig-chip span{min-width:0}
+.ig-chip svg,.ig-mini .ig-chip svg{width:15px;height:15px;flex:none;overflow:visible}
+.ig-pill{display:inline-block;padding:4px 12px;border-radius:99px;border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 25%,transparent);color:var(--ink);font:400 .75rem var(--display);text-transform:uppercase}
+.ig-chev{width:12px;height:12px;flex:none;color:var(--ink2)}
+.ig-after{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0}
+.ig-mini{display:flex;flex:1 1 0;min-width:0;height:40px;align-items:center;justify-content:center}.ig-mini svg{height:100%;width:auto;max-width:100%;overflow:visible}
+.ig-steps{list-style:none;margin:6px 0 12px;padding:0;display:flex;flex-direction:column;gap:8px}
+.ig-steps li{display:flex;align-items:center;gap:12px;min-width:0;padding:8px 12px 8px 10px;border-radius:var(--r-sm);background:var(--well)}
+.ig-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--accInk);font-weight:900;font-size:.875rem}
+.ig-pic{flex:none;width:104px;height:44px;display:flex;align-items:center;justify-content:center}.ig-pic svg{height:100%;width:auto;overflow:visible}
+.ig-tx{display:flex;flex-direction:column;gap:2px;min-width:0}.ig-tx b{font-size:1rem;line-height:1.2}.ig-tx small{font:400 11px/1.2 var(--display);text-transform:uppercase;color:var(--ink2)}
+.ig-why{color:var(--ink2);font-size:.9375rem;margin:4px 0 12px}
+.ig-modal h3{margin:0 0 4px;font-family:var(--display);font-weight:400}
+.ig-over{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;gap:16px;padding:calc(env(safe-area-inset-top) + 20px) 0 calc(env(safe-area-inset-bottom) + 8px);background:rgb(0 0 0/.86);opacity:0;transition:opacity .2s var(--ease)}
+.ig-over.in{opacity:1}.ig-over.top{padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bottom) + 20px)}
+.ig-sp{flex:1;min-height:0}.ig-sp2{flex:2;min-height:0}
+.ig-stack{display:flex;flex-direction:column;align-items:center;gap:16px;min-height:0;flex:1}
+.ig-card{width:min(100% - 32px,400px);margin:0 auto;flex:none;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:var(--r);background:var(--float);box-shadow:var(--edge-float),var(--e3);animation:menuin .22s var(--ease)}
+.ig-card h3{margin:0;font:800 1.15rem/1.3 var(--font)}.ig-card .eyebrow{margin:0}.ig-card .ig-why{margin:0}
+.ig-call{flex:none;text-align:center;padding:0 16px}
+.ig-label{margin:0;font:400 1.9rem/1.05 var(--display);color:#fff}.ig-dots{font-family:var(--font);font-weight:900}.ig-hint{margin:6px 0 0;font-weight:700;font-size:.875rem;color:rgb(255 255 255/.85)}
+.ig-arrow-row{position:relative;flex:none;height:96px;width:100%}.ig-arrow-row.top{margin-top:16px}
+.ig-arrow{position:absolute;top:0}.ig-flip{transform:rotate(180deg)}
+.ig-big{display:block;width:64px;height:96px;overflow:visible;filter:drop-shadow(0 6px 18px rgb(0 0 0/.55));animation:nudge 1s var(--ease) 4}
+.ig-big path{fill:var(--acc);stroke:#fff;stroke-width:4;stroke-linejoin:round}
+@keyframes nudge{50%{transform:translateY(10px)}}
+@media (max-height:520px){.ig-arrow-row{height:64px}.ig-big{width:44px;height:64px}.ig-stack{flex-direction:row;align-items:flex-start;justify-content:center}.ig-card{padding:12px;gap:8px}.ig-card .ig-why,.ig-card .eyebrow{display:none}}
+@media (prefers-reduced-motion:reduce){.ig-big{animation:none}}
+.install .btn{margin-top:10px}
+.ig-mini:has(.ig-chip){flex:1.45 1 0}

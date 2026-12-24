@@ -8,6 +8,7 @@ import { ANIMALS, ACCESSORIES, animalOf } from '../mascots.js';
 import { SKILL_NAMES, SKILL_ICON } from '../exercises.js';
 import { rerender, go } from '../app.js';
 import { renderCalendar } from '../calendar.js';
+import { showInstallGuide, runsInstalled } from '../install.js';
 import { offlineSupported, totalClips, cachedClips, downloadAllAudio, stopDownload, clearAudio, appReady, downloading } from '../offline.js';
 
 export function renderMe(el) {
@@ -144,6 +145,11 @@ export function renderSettings(el) {
       <label class="tog"><span>${t('Strict ä/ö (a missing dot counts as wrong)')}</span><input type="checkbox" data-p="strictDots" ${p.strictDots ? 'checked' : ''}></label>
       <p class="muted small">${t('Off: <i>paiva</i> for <i>päivä</i> is accepted with a warning. Doubled letters are always strict: <i>kisa</i> ≠ <i>kissa</i>.')}</p>
     </section>
+    ${runsInstalled() ? '' : `<section class="card set">
+      <h3>${icon('phone')} ${t('Add to Home Screen')}</h3>
+      <p class="small">${t('Put SuomiT on your home screen: it opens like an app and works offline.')}</p>
+      <div class="row-btns"><button class="btn sm" id="inst-how">${t('Show me how')}</button></div>
+    </section>`}
     <section class="card set" id="offline">
       <h3>${icon('download')} ${t('Offline')}</h3>
       <p class="small">${t('One tap saves everything on this device: the app, every lesson, drill, story and practice set, the dictionary and every voice clip (about 140 MB). After that SuomiT works without internet. Only videos and outside links need a connection.')}</p>
@@ -212,6 +218,7 @@ export function renderSettings(el) {
     a.download = `suomit-backup-${store.today()}.txt`; a.click();
   };
   el.querySelector('#up').onchange = async e => { const f = e.target.files[0]; if (f) doImport(await f.text()); };
+  el.querySelector('#inst-how')?.addEventListener('click', showInstallGuide);
   el.querySelector('#reset').onclick = () => { if (confirm(t('Delete ALL progress on this device? This cannot be undone.')) && confirm(t('Really sure?'))) { store.resetAll(); store.flush(); try { for (const k of Object.keys(localStorage)) if (k.startsWith('suomit.') && k !== 'suomit.v1') localStorage.removeItem(k); } catch { } location.hash = '#/home'; location.reload(); } }; // a clean start: language, tutorial and all
 }
 async function doImport(code, done) {
