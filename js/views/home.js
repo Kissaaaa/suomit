@@ -12,6 +12,7 @@ import { SKILL_NAMES } from '../exercises.js';
 import { hasFinnishVoice, hasNeuralAudio } from '../audio.js';
 import { rerender, go } from '../app.js';
 import { startMatch } from './words.js';
+import { showInstallGuide } from '../install.js';
 
 const GREET = () => {
   const h = new Date().getHours();
@@ -70,7 +71,7 @@ export function renderHome(el) {
   </section>
 
   ${!hasFinnishVoice() && !hasNeuralAudio() ? `<section class="card warn-card"><b>${icon('mute')} ${t('No Finnish voice found')}</b><p class="small">${t("Pronunciation uses your device's voice. iPhone: Settings → Accessibility → Spoken Content → Voices → Finnish (Satu). Mac: System Settings → Accessibility → Spoken Content → System voice → Manage voices → Finnish.")}</p></section>` : ''}
-  ${!standalone && !installHidden() ? `<section class="card install"><button class="x-sm" id="inst-x" aria-label="${esc(t('Close'))}">${icon('x')}</button><b>${icon('phone')} ${t('Install SuomiT')}</b><p class="small">${t('iPhone: Safari → Share → <i>Add to Home Screen</i>. Mac: Safari → File → <i>Add to Dock</i>, or Chrome → Install. Works offline.')}</p></section>` : ''}
+  ${!standalone && !installHidden() ? `<section class="card install"><button class="x-sm" id="inst-x" aria-label="${esc(t('Close'))}">${icon('x')}</button><b>${icon('phone')} ${t('Install SuomiT')}</b><p class="small">${t('Put SuomiT on your home screen: it opens like an app and works offline.')}</p><button class="btn sm" id="inst-how">${t('Show me how')}</button></section>` : ''}
   `;
   // language: the flag opens a small menu; a new language reloads the app so every screen is built in it
   const lb = el.querySelector('#lang-btn'), lm = el.querySelector('#lang-menu');
@@ -82,6 +83,7 @@ export function renderHome(el) {
     if (!m.questions.length) return go('#/lesson/' + cur.id);
     runSession({ title: t('Daily mix'), questions: m.questions, mode: 'review', onClose: rerender, again: () => document.getElementById('mix')?.click() });
   };
+  el.querySelector('#inst-how')?.addEventListener('click', showInstallGuide);
   el.querySelector('#inst-x')?.addEventListener('click', () => { try { localStorage.setItem(INSTALL_KEY, '1'); } catch { } rerender(); });
   el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
     const m = b.dataset.m;
