@@ -4018,4 +4018,5 @@ export default {
   "Then": "Después",
   "Put SuomiT on your home screen: it opens like an app and works offline.": "Pon SuomiT en tu pantalla de inicio: se abre como una app y funciona sin conexión.",
   "Show me how": "Muéstrame cómo",
+  "at 1 o'clock": "a la una",
 };

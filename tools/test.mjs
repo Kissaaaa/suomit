@@ -432,7 +432,7 @@ section('i18n packs');
   const P = await import(root + 'js/practice.js');
   const { PRACTICE } = await import(root + 'data/practice/index.js');
   const { LESSONS } = await import(root + 'data/course.js');
-  for (const l of ['nl', 'es']) {
+  for (const l of ['nl', 'es', 'pt']) {
     const pack = await import(root + `i18n/${l}/index.js`);
     const ph = s => (String(s).match(/\{\w+\}/g) || []).sort().join();
     const badPh = Object.entries(pack.DICT).filter(([en, x]) => ph(en) !== ph(x));
@@ -735,7 +735,7 @@ section('offline shell');
   for (const f of SHELL) ok(f === './' || fs.existsSync(dir + f), `offline: SHELL entry ${f} exists`);
   // index.html preloads the language pack's files: that list must be exactly the pack's files
   const html = fs.readFileSync(dir + 'index.html', 'utf8'), pre = JSON.parse(html.match(/\[('index'[^\]]*)\]/)[1].replace(/'/g, '"').replace(/^/, '[').replace(/$/, ']')).sort();
-  for (const l of ['nl', 'es']) { const files = fs.readdirSync(dir + 'i18n/' + l).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort(); ok(JSON.stringify(files) === JSON.stringify(pre), `offline: index.html preloads every ${l} pack file (${files} vs ${pre})`); }
+  for (const l of ['nl', 'es', 'pt']) { const files = fs.readdirSync(dir + 'i18n/' + l).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort(); ok(JSON.stringify(files) === JSON.stringify(pre), `offline: index.html preloads every ${l} pack file (${files} vs ${pre})`); }
   const man = JSON.parse(fs.readFileSync(dir + 'manifest.webmanifest', 'utf8'));
   for (const i of man.icons) ok(SHELL.has(i.src), `offline: manifest icon ${i.src} is in SHELL`);
 }

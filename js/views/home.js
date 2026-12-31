@@ -16,7 +16,8 @@ import { showInstallGuide } from '../install.js';
 
 const GREET = () => {
   const h = new Date().getHours();
-  return h < 5 ? ['Hyvää yötä!', t('Good night!')] : h < 10 ? ['Hyvää huomenta!', t('Good morning!')] : h < 17 ? ['Hyvää päivää!', t('Good day!')] : h < 22 ? ['Hyvää iltaa!', t('Good evening!')] : ['Hyvää yötä!', t('Good night!')];
+  // Portugal: "bom dia" ends at lunch, then it is "boa tarde"
+  return h < 5 ? ['Hyvää yötä!', t('Good night!')] : h < 10 ? ['Hyvää huomenta!', t('Good morning!')] : h < 17 ? ['Hyvää päivää!', lang() === 'pt' && h >= 12 ? 'Boa tarde!' : t('Good day!')] : h < 22 ? ['Hyvää iltaa!', t('Good evening!')] : ['Hyvää yötä!', t('Good night!')];
 };
 // "Install SuomiT" can be closed for good
 const INSTALL_KEY = 'suomit.installHidden';

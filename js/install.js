@@ -95,6 +95,7 @@ const PHONE = {
   en: { add: 'Add to Home Screen', confirm: 'Add', install: 'Install' },
   nl: { add: 'Zet op beginscherm', confirm: 'Voeg toe', install: 'Installeer' },
   es: { add: 'Añadir a pantalla de inicio', confirm: 'Añadir', install: 'Instalar' },
+  pt: { add: 'Adicionar ao ecrã principal', confirm: 'Adicionar', install: 'Instalar' },
 };
 const W = { add: () => (PHONE[lang()] || PHONE.en).add, confirm: () => (PHONE[lang()] || PHONE.en).confirm, install: () => (PHONE[lang()] || PHONE.en).install };
 const afterShareLine = () => compact(safariVersion()) ? t('Tap View More, then Add to Home Screen, then Add') : t('Tap Add to Home Screen, then Add');
