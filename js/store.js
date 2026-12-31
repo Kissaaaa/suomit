@@ -9,7 +9,7 @@ export const today = (d = new Date()) => {
 export const dayOffset = (k, n) => { const [y, m, d] = k.split('-').map(Number); return today(new Date(y, m - 1, d + n)); };
 
 /** New installs start in the phone's language when we have it (Dutch / Spanish), else English. */
-const browserLang = () => { try { const l = (navigator.language || '').slice(0, 2).toLowerCase(); return ['nl', 'es'].includes(l) ? l : 'en'; } catch { return 'en'; } };
+const browserLang = () => { try { const l = (navigator.language || '').slice(0, 2).toLowerCase(); return ['nl', 'es', 'pt'].includes(l) ? l : 'en'; } catch { return 'en'; } };
 const fresh = () => ({
   v: 3, created: Date.now(), updated: Date.now(), // v2: XP is a quarter of v1 XP; v3: daily goals back to v1 numbers (see migrateXp)
   profile: { name: '', lang: browserLang(), goal: 50, sound: true, haptics: true, rate: 0.9, voice: '', strictDots: false, theme: 'talviyo', autoSpeak: true, updated: 0 },

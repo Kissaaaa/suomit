@@ -31,7 +31,9 @@ import { fw } from './lexicon.js';
 /** Escape for element text where the English had raw apostrophes ("doesn't", "the cat's"): & < > only. */
 const escH = s => String(s ?? '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 /** Spanish contracts de + el → del, a + el → al in sentences assembled from translated pieces. */
-const tidy = s => lang() !== 'es' ? s : s.replace(/\b([Dd])e el\b/g, '$1el').replace(/\b([Aa]) el\b/g, '$1l');
+const PT_CONTRACT = [[/\b([Dd])e (o|a|os|as)\b/g, '$1$2'], [/\b([Ee])m (o|a|os|as)\b/g, (m, e, x) => (e === 'E' ? 'N' : 'n') + x], [/\b([Pp])or (o|a|os|as)\b/g, (m, p, x) => p + 'el' + x], [/\b([Aa]) (os?)\b/g, '$1$2'], [/\b([Aa]) (as?)\b/g, (m, a, x) => (a === 'A' ? 'À' : 'à') + x.slice(1)]];
+const tidy = s => lang() === 'es' ? s.replace(/\b([Dd])e el\b/g, '$1el').replace(/\b([Aa]) el\b/g, '$1l')
+  : lang() === 'pt' ? PT_CONTRACT.reduce((x, [re, to]) => x.replace(re, to), s) : s;
 
 const W = fi => VOCAB_BY_ID['w:' + fi.toLowerCase()];
 const cap = s => s[0].toUpperCase() + s.slice(1);

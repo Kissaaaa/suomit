@@ -11,7 +11,7 @@
 // Translate when the string is BUILT (question generators run after the pack has loaded), so grading compares
 // translated choices with the translated answer.
 
-export const LANGS = { en: 'English', nl: 'Nederlands', es: 'Español' };
+export const LANGS = { en: 'English', nl: 'Nederlands', es: 'Español', pt: 'Português' };
 let cur = 'en', dict = null, course = null;
 const miss = new Set();
 
@@ -61,5 +61,6 @@ export function flagSVG(l) {
   const id = 'fl' + (++flagN), a = 'width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true"';
   if (l === 'nl') return `<svg viewBox="0 0 9 6" ${a}><path fill="#AE1C28" d="M0 0h9v2H0z"/><path fill="#fff" d="M0 2h9v2H0z"/><path fill="#21468B" d="M0 4h9v2H0z"/></svg>`;
   if (l === 'es') return `<svg viewBox="0 0 750 500" ${a}><path fill="#AA151B" d="M0 0h750v500H0z"/><path fill="#F1BF00" d="M0 125h750v250H0z"/></svg>`;
+  if (l === 'pt') return `<svg viewBox="0 0 600 400" ${a}><path fill="#E42518" d="M0 0h600v400H0z"/><path fill="#046A38" d="M0 0h240v400H0z"/><circle cx="240" cy="200" r="78" fill="none" stroke="#FFE000" stroke-width="22"/><path fill="#fff" stroke="#E42518" stroke-width="8" d="M196 150h88v66a44 44 0 0 1-88 0z"/><path fill="#E42518" d="M212 166h56v48a28 28 0 0 1-56 0z"/><g fill="#fff"><circle cx="240" cy="186" r="7"/><circle cx="226" cy="200" r="7"/><circle cx="254" cy="200" r="7"/><circle cx="240" cy="214" r="7"/><circle cx="240" cy="200" r="7"/></g></svg>`;
   return `<svg viewBox="0 0 60 30" ${a}><clipPath id="${id}a"><path d="M0 0v30h60V0z"/></clipPath><clipPath id="${id}b"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><g clip-path="url(#${id}a)"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#${id}b)" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></g></svg>`;
 }

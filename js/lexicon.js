@@ -82,7 +82,7 @@ function build() {
   }
   for (const n of NAMES) { add(n.gen, { fi: n.fi, en: t("{name}'s", { name: n.fi }), pos: 'name' }); add(n.ade, { fi: n.fi, en: t('{name} has… (at {name})', { name: n.fi }), pos: 'name' }); }
   for (let i = 0; i <= 100; i++) add(numWord(i), { fi: numWord(i), en: String(i), pos: 'num' });
-  for (let h = 1; h <= 12; h++) add(hourAblative(h), { fi: numWord(h), en: t('at {h} o\'clock', { h }), pos: 'num' });
+  for (let h = 1; h <= 12; h++) add(hourAblative(h), { fi: numWord(h), en: h === 1 ? t('at 1 o\'clock') : t('at {h} o\'clock', { h }), pos: 'num' });
   // words met in texts and practice sets that are not vocabulary of their own (data/glossary.js)
   for (const [form, g] of Object.entries(GLOSSARY)) {
     const base = VOCAB_BY_ID['w:' + g[0].toLowerCase()] || VERB_BY_INF[g[0].toLowerCase()];

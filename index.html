@@ -30,10 +30,10 @@ html,body{background:var(--sbg,#060b18);margin:0}
 <script>
 /* The splash in the colours of your theme (saved by applyTheme in js/gamify.js), so a light theme never flashes dark. */
 try { var sc = (localStorage.getItem('suomit.splash') || '').split(','); if (/^#[0-9a-f]{6}$/i.test(sc[0])) { document.documentElement.style.setProperty('--sbg', sc[0]); document.documentElement.style.setProperty('--sink', sc[1]); document.querySelector('meta[name=theme-color]').setAttribute('content', sc[0]); } } catch (e) { }
-/* Dutch / Spanish: fetch the language pack together with the app instead of after it (js/i18n.js imports it only once
+/* Dutch / Spanish / Portuguese: fetch the language pack together with the app instead of after it (js/i18n.js imports it only once
    all app modules have run). The file list is checked by tools/test.mjs. */
 try { var sv = JSON.parse(localStorage.getItem('suomit.v1') || 'null'), lg = sv ? sv.profile && sv.profile.lang : (navigator.language || '').slice(0, 2).toLowerCase();
-  if (lg === 'nl' || lg === 'es') ['index', 'ui', 'words', 'readings', 'course', 'practice-m1a', 'practice-m1b', 'practice-m2', 'practice-m34'].forEach(function (f) {
+  if (lg === 'nl' || lg === 'es' || lg === 'pt') ['index', 'ui', 'words', 'readings', 'course', 'practice-m1a', 'practice-m1b', 'practice-m2', 'practice-m34'].forEach(function (f) {
     var k = document.createElement('link'); k.rel = 'modulepreload'; k.href = 'i18n/' + lg + '/' + f + '.js'; document.head.appendChild(k); });
 } catch (e) { }
 </script>

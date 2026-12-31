@@ -1,5 +1,5 @@
 // SuomiT service worker: offline-first app shell. Bump VERSION on every release.
-const VERSION = 'suomit-v29';
+const VERSION = 'suomit-v30';
 importScripts('js/clipdb.js'); // self.clipDB: voice clips in IndexedDB
 // Speech clips (audio/<xx>/<hash>.mp3) are immutable (content-addressed). They are kept in IndexedDB (js/clipdb.js),
 // filled as clips are played, never precached. (Older versions kept them in the Cache API cache 'suomit-audio',
@@ -59,6 +59,15 @@ const SHELL = [
   'i18n/es/practice-m1b.js',
   'i18n/es/practice-m2.js',
   'i18n/es/practice-m34.js',
+  'i18n/pt/index.js',
+  'i18n/pt/ui.js',
+  'i18n/pt/words.js',
+  'i18n/pt/readings.js',
+  'i18n/pt/course.js',
+  'i18n/pt/practice-m1a.js',
+  'i18n/pt/practice-m1b.js',
+  'i18n/pt/practice-m2.js',
+  'i18n/pt/practice-m34.js',
   'data/audio-index.js',
   'data/course.js',
   'data/grammar.js',
