@@ -287,9 +287,11 @@ S.tplural = () => {
 };
 // "I speak Finnish." is one key per language (i18nKeys): Spanish/Dutch language names change with the sentence.
 const speakKey = c => `I speak ${c.langEn}.`;
+// "I'm from Finland" / "from Finland": one key per country too (Portuguese: da Finlândia, de Portugal, dos Estados Unidos)
+export const fromKey = c => `I'm from ${c.en}`, fromWordKey = c => `from ${c.en}`;
 S.countries = () => {
   const c = pick(COUNTRIES), r = Math.random(), country = t(c.en);
-  if (r < .3) return type(P(`Olen kotoisin ___. (${c.fi})`), [c.from, `Olen kotoisin ${c.from}`], { sub: t("I'm from {country}", { country }), say: `Olen kotoisin ${c.from}.`, strictDots: true, full: `Olen kotoisin ${c.from}.`, tr: t("I'm from {country}", { country }) });
+  if (r < .3) return type(P(`Olen kotoisin ___. (${c.fi})`), [c.from, `Olen kotoisin ${c.from}`], { sub: t(fromKey(c)), say: `Olen kotoisin ${c.from}.`, strictDots: true, full: `Olen kotoisin ${c.from}.`, tr: t("I'm from {country}", { country }) });
   if (r < .55) return type(P(`Puhun ___. (${c.lang})`), [c.langPart, `Puhun ${c.langPart}`], { sub: `${t(speakKey(c))} ${t('Languages after puhua take the partitive')}`, say: `Puhun ${c.langPart}.`, strictDots: true, full: `Puhun ${c.langPart}.`, tr: t(speakKey(c)) });
   if (r < .8) return mc(P(c.fi), c.nat, COUNTRIES.map(x => x.nat), { sub: t('{country}: what is the nationality?', { country }), say: c.nat, fiChoices: true, full: c.nat, tr: t('{country} (person/nationality)', { country }) });
   return mc(`<div class="big">${esc(country)}</div>`, c.fi, COUNTRIES.map(x => x.fi), { sub: t('Which country?'), say: c.fi, fiChoices: true, full: c.fi, tr: country });
@@ -728,7 +730,7 @@ export function i18nKeys() {
   for (const [, , en] of DAYS) k.push(en, onDayKey(en));
   for (const [, off, en] of RELDAYS) if (off) k.push(en);
   for (const [, , en] of [...MONTHS, ...SEASONS]) k.push(inKey(en));
-  for (const c of COUNTRIES) k.push(c.en, speakKey(c));
+  for (const c of COUNTRIES) k.push(c.en, speakKey(c), fromKey(c), fromWordKey(c));
   for (const [, a, , b] of MINIMAL_PAIRS) k.push(a, b);
   for (const v of verbPool(conjVerb)) for (let p = 0; p < 6; p++) k.push(enPresent(v, p), enNegative(v, p));
   for (const v of verbPool(v => v.p1)) if (EN_VERB_KEY[v.inf]) k.push(EN_VERB_KEY[v.inf]);

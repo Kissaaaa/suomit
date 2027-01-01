@@ -40,6 +40,8 @@ export function t(en, vars) {
 }
 /** Prices the learner's way: Finnish writes "3,50 €", the learner reads "€3,50" (English "€3.50"). */
 export const money = s => String(s).replace(/(\d+(?:,\d{1,2})?)\s?€/g, (m, n) => '€' + (cur === 'en' ? n.replace(',', '.') : n));
+/** Does the current pack translate this key? (English: always true.) For optional keys that must not count as missing. */
+export const hasT = en => cur === 'en' || (dict != null && Object.hasOwn(dict, en));
 /** t() for a value that may be missing or not a string (data fields). */
 export const tx = v => (typeof v === 'string' && v ? t(v) : v);
 

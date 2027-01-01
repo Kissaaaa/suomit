@@ -1023,7 +1023,7 @@ export default {
   "Näkemiin!": "Näkemiin!",
   "Moi moi!": "Moi moi!",
   "Moikka!": "Moikka!",
-  "No.": "No.",
+  "No.": "Nee.",
   "Kippis!": "Kippis!",
   "Moi!": "Moi!",
   "Hyvää yötä! Nuku hyvin!": "Hyvää yötä! Nuku hyvin!",
