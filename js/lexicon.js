@@ -70,7 +70,7 @@ function build() {
   for (const c of COUNTRIES) {
     const country = t(c.en);
     add(c.fi, { fi: c.fi, en: country, pos: 'n' });
-    add(c.from, { fi: c.fi, en: t('from {country}', { country }), pos: 'n' });
+    add(c.from, { fi: c.fi, en: t(`from ${c.en}`), pos: 'n' }); // one key per country (Portuguese articles), see fromWordKey in exercises.js
     add(c.nat, { fi: c.nat, en: t('{country} (person/nationality)', { country }), pos: 'a' });
     add(c.langPart, { fi: c.lang, en: t('{language} (language, partitive)', { language: t(c.langEn) }), pos: 'n' });
   }

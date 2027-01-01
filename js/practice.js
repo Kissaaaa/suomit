@@ -8,7 +8,7 @@ import { esc, fw, fwIf, shuffle, toast, confetti } from './ui.js';
 import { icon } from './icons.js';
 import { speak, stopSpeaking, sfx } from './audio.js';
 import { startMatch } from './views/words.js';
-import { t, tx, lessonText } from './i18n.js';
+import { t, tx, lessonText, hasT } from './i18n.js';
 import { isFinnish } from './lexicon.js';
 import { PRACTICE_TR as PTR } from '../data/practice/tr.js';
 import { rewardXp } from './gamify.js';
@@ -25,6 +25,9 @@ const PQ = q => `<div class="big">${fwIf(q)}</div>`;
 const fiLike = s => /[äöÄÖ]/.test(s); // reading-set options with ä/ö are Finnish: shown as they are
 const vocabId = fi => { const id = 'w:' + String(fi).toLowerCase(); return VOCAB_BY_ID[id] ? id : undefined; };
 const clean = s => String(s).replace(/[.!?]+$/, '');
+/** Some Finnish gap sentences carry an English hint: "Hänellä on ___ tukka. (curly)". The packs translate such hints
+ *  under their own key with the brackets ("(curly)"); Finnish hints ("(istua)") have no key and stay as they are. */
+const hintTr = s => String(s).replace(/\([^()]+\)/g, m => hasT(m) ? t(m) : m);
 /** An option in the learner's language. Finnish words and single letters stay as they are: the pack has English
  *  keys that look the same ("tie" the road is not a necktie, the letter "I" is not "ik"). */
 const tOpt = (x, fiSet) => fiSet || /^\p{L}$/u.test(x) || isFinnish(x) ? x : t(x);
@@ -57,12 +60,12 @@ export function setQuestions(set) {
       // an ending option ("-läinen (ä ö y)") fills the gap as just its letters: venä___ → venäläinen
       const fill = String(ans).replace(/\s*\([^)]*\)$/, '').replace(/^-/, '');
       const full = q.say || (fiQ && /_{3,}/.test(q.q) ? q.q.replace(/_{3,}/, fill) : fiQ && fiA && !drill ? `${q.q.replace(/\s*[—-]+\s*$/, '')} ${ans}` : fiA ? ans : fiQ && !drill ? q.q : '');
-      return { kind: 'mc', prompt: PQ(t(q.q)), answer: ans, choices: shuffle(trOpts(q.o, fiA)), fiChoices: fiA, say: q.say, sub: tx(q.en) || '', full, tr: tx(q.en) || tx(PTR[full]) || (fiA ? '' : ans) };
+      return { kind: 'mc', prompt: PQ(hintTr(t(q.q))), answer: ans, choices: shuffle(trOpts(q.o, fiA)), fiChoices: fiA, say: q.say, sub: tx(q.en) || '', full, tr: tx(q.en) || tx(PTR[full]) || (fiA ? '' : ans) };
     });
     case 'gap': return it.map(q => {
       const acc = Array.isArray(q.a) ? q.a : [q.a];
       const whole = /(^|\s)_{2,}/.test(q.s) || /\s/.test(q.s) ? q.s.replace(/_{2,}/, acc[0]) : q.s.replace(/_{2,}/, acc[0]);
-      return { kind: 'type', strict: true, prompt: P(q.s), sub: tx(q.en) || t('Fill in the gap'), answer: acc, say: whole, full: whole, tr: tx(q.en) || tx(PTR[whole]) };
+      return { kind: 'type', strict: true, prompt: P(hintTr(q.s)), sub: tx(q.en) || t('Fill in the gap'), answer: acc, say: whole, full: whole, tr: tx(q.en) || tx(PTR[whole]) };
     });
     case 'order': return it.map(q => {
       const toks = clean(q.fi).replace(/[,]/g, '').split(/\s+/), words = s => clean(s).replace(/[,]/g, '').split(/\s+/).join(' ');

@@ -17,7 +17,10 @@ import { showInstallGuide } from '../install.js';
 const GREET = () => {
   const h = new Date().getHours();
   // Portugal: "bom dia" ends at lunch, then it is "boa tarde"
-  return h < 5 ? ['Hyvää yötä!', t('Good night!')] : h < 10 ? ['Hyvää huomenta!', t('Good morning!')] : h < 17 ? ['Hyvää päivää!', lang() === 'pt' && h >= 12 ? 'Boa tarde!' : t('Good day!')] : h < 22 ? ['Hyvää iltaa!', t('Good evening!')] : ['Hyvää yötä!', t('Good night!')];
+  // the packs give the dictionary meaning ("Boa noite! (ao cumprimentar)", "¡Buenas tardes! / ¡Buenas noches! (saludo)"):
+  // the greeting shows only the first greeting, without the note
+  const g = s => s.replace(/\s*\([^)]*\)/g, '').split(' / ')[0].trim();
+  return h < 5 ? ['Hyvää yötä!', g(t('Good night!'))] : h < 10 ? ['Hyvää huomenta!', g(t('Good morning!'))] : h < 17 ? ['Hyvää päivää!', lang() === 'pt' && h >= 12 ? 'Boa tarde!' : g(t('Good day!'))] : h < 22 ? ['Hyvää iltaa!', g(t('Good evening!'))] : ['Hyvää yötä!', g(t('Good night!'))];
 };
 // "Install SuomiT" can be closed for good
 const INSTALL_KEY = 'suomit.installHidden';
